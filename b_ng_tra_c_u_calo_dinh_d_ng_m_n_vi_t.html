@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhịp Calo Việt - Tra Cứu Calo & Dinh Dưỡng Chuẩn Xác</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for smooth UX */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-200">
+                    <i class="fa-solid fa-fire-flame-curved text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">Nhịp Calo Việt</h1>
+                    <p class="text-xs text-slate-500 mt-1 hidden sm:block">Tra cứu dinh dưỡng chuẩn xác & kiểm soát giảm cân</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
+                    <span class="text-xs text-slate-500 mr-1.5 hidden sm:inline">Mục tiêu/ngày:</span>
+                    <input type="number" id="daily-target-input" value="1900" min="800" max="5000" step="50"
+                        class="w-16 bg-transparent font-bold text-sm text-emerald-700 focus:outline-none text-right">
+                    <span class="text-xs font-semibold text-slate-600 ml-1">kcal</span>
+                </div>
+                <button onclick="copySummaryToClipboard()" title="Sao chép tóm tắt thực đơn"
+                    class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-regular fa-copy"></i>
+                    <span class="hidden md:inline">Sao chép báo cáo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LEFT COLUMN: Search, AI Lookup & Result Calculator (7 cols on lg) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Search & Custom Lookup Card -->
+                <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass text-emerald-600"></i>
+                            Tra cứu món ăn bất kỳ
+                        </h2>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Tích hợp AI
+                        </span>
+                    </div>
+
+                    <!-- Search Form -->
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-8 relative">
+                                <label for="food-query" class="block text-xs font-semibold text-slate-600 mb-1">Tên món ăn hoặc thực phẩm</label>
+                                <div class="relative">
+                                    <input type="text" id="food-query" placeholder="VD: Xôi xéo, Phở bò tái, Ức gà áp chảo, Trà sữa..."
+                                        class="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-sm font-medium transition outline-none"
+                                        oninput="handleSearchInput(this.value)"
+                                        onkeydown="if(event.key === 'Enter') analyzeWithAI()">
+                                    <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                        <i class="fa-solid fa-circle-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-4">
+                                <label for="food-amount" class="block text-xs font-semibold text-slate-600 mb-1">Khối lượng / Khẩu phần</label>
+                                <div class="flex rounded-xl border border-slate-300 overflow-hidden focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200">
+                                    <input type="number" id="food-amount" value="100" min="1" max="5000" step="1"
+                                        class="w-full px-3 py-3 text-sm font-bold text-slate-800 outline-none"
+                                        oninput="recalculateCurrentFood()">
+                                    <select id="food-unit" onchange="handleUnitChange()" class="bg-slate-100 px-2.5 py-3 text-xs font-semibold text-slate-700 border-l border-slate-300 outline-none">
+                                        <option value="gram">gram</option>
+                                        <option value="serving">suất/bát</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Portion Buttons -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-500 font-medium">Chỉnh nhanh:</span>
+                            <button type="button" onclick="setQuickAmount(50, 'gram')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold text-slate-600 border border-slate-200 transition">50g</button>
+                            <button type="button" onclick="setQuickAmount(100, 'gram')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold text-slate-600 border border-slate-200 transition">100g</button>
+                            <button type="button" onclick="setQuickAmount(150, 'gram')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold text-slate-600 border border-slate-200 transition">150g</button>
+                            <button type="button" onclick="setQuickAmount(200, 'gram')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold text-slate-600 border border-slate-200 transition">200g</button>
+                            <button type="button" onclick="setQuickAmount(1, 'serving')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 border border-amber-200 transition">1 suất chuẩn</button>
+                        </div>
+
+                        <!-- AI Deep Analysis Button -->
+                        <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+                            <button type="button" id="ai-analyze-btn" onclick="analyzeWithAI()"
+                                class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-sm shadow-md shadow-emerald-200/70 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Tra cứu & Phân tích chi tiết bằng AI</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Result Card (Shows detailed nutrition for selected/analyzed food) -->
+                <section id="result-card" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-emerald-200/90 relative overflow-hidden transition-all">
+                    <!-- Loading Overlay for AI -->
+                    <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin mb-3"></div>
+                        <p class="text-sm font-bold text-slate-800">AI đang phân tích thành phần món ăn...</p>
+                        <p class="text-xs text-slate-500 mt-1">Đang tính toán lượng calo, đạm, tinh bột, chất béo và định lượng chuẩn Việt Nam</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="res-source-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Dữ liệu chuẩn</span>
+                                <span id="res-serving-info" class="text-xs text-slate-500 font-medium">1 suất chuẩn ≈ 250g</span>
+                            </div>
+                            <h3 id="res-food-name" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Xôi xéo (100g)</h3>
+                            <p id="res-ingredients" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                Thành phần chính: Gạo nếp đồ chín, đỗ xanh đồ nghiền mịn, hành phi giòn, mỡ gà/dầu ăn.
+                            </p>
+                        </div>
+
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-center sm:text-right shrink-0">
+                            <span class="text-xs font-semibold text-emerald-700 block">Tổng năng lượng</span>
+                            <div class="flex items-baseline justify-center sm:justify-end gap-1 mt-0.5">
+                                <span id="res-calories" class="text-3xl font-black text-emerald-700 tracking-tight">255</span>
+                                <span class="text-xs font-bold text-emerald-600">kcal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Macro Breakdown Grid -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-3 my-4">
+                        <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-center">
+                            <span class="text-[11px] font-semibold text-blue-700 block">Đạm (Protein)</span>
+                            <span id="res-protein" class="text-base sm:text-lg font-extrabold text-blue-900 mt-0.5 block">6.2g</span>
+                        </div>
+                        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 text-center">
+                            <span class="text-[11px] font-semibold text-amber-700 block">Tinh bột (Carb)</span>
+                            <span id="res-carbs" class="text-base sm:text-lg font-extrabold text-amber-900 mt-0.5 block">42.5g</span>
+                        </div>
+                        <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 text-center">
+                            <span class="text-[11px] font-semibold text-rose-700 block">Chất béo (Fat)</span>
+                            <span id="res-fat" class="text-base sm:text-lg font-extrabold text-rose-900 mt-0.5 block">6.8g</span>
+                        </div>
+                        <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3 text-center">
+                            <span class="text-[11px] font-semibold text-teal-700 block">Chất xơ (Fiber)</span>
+                            <span id="res-fiber" class="text-base sm:text-lg font-extrabold text-teal-900 mt-0.5 block">2.1g</span>
+                        </div>
+                    </div>
+
+                    <!-- Weight Loss Tip Box -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 flex items-start gap-3 mb-4">
+                        <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-lightbulb text-xs"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800">Mẹo ăn giảm cân:</h4>
+                            <p id="res-tip" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                Xôi xéo giàu tinh bột hấp thu nhanh và chất béo từ hành phi/mỡ gà. Khi giảm cân nên ăn gói nhỏ (~150g), dặn ít mỡ hành và ăn kèm 1 quả trứng luộc hoặc ức gà để no lâu hơn.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Add to Daily Log Controls -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2">
+                        <select id="meal-category-select" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500">
+                            <option value="Sáng">🌅 Bữa sáng</option>
+                            <option value="Trưa">☀️ Bữa trưa</option>
+                            <option value="Tối">🌙 Bữa tối</option>
+                            <option value="Phụ">🍎 Bữa phụ / Ăn vặt</option>
+                        </select>
+                        <button type="button" onclick="addCurrentFoodToLog()"
+                            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Thêm vào thực đơn hôm nay</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Built-in Vietnamese Food Quick Reference Table -->
+                <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">Bảng tra cứu nhanh món Việt</h2>
+                            <p class="text-xs text-slate-500">Bấm vào bất kỳ món nào để tính toán chi tiết theo khẩu phần</p>
+                        </div>
+                        <!-- Category Filter Pills -->
+                        <div class="flex flex-wrap gap-1.5" id="category-filters">
+                            <button onclick="filterCategory('all')" class="cat-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition" data-cat="all">Tất cả</button>
+                            <button onclick="filterCategory('sang')" class="cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="sang">Bữa sáng</button>
+                            <button onclick="filterCategory('chinh')" class="cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="chinh">Món chính</button>
+                            <button onclick="filterCategory('clean')" class="cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="clean">Eat Clean</button>
+                            <button onclick="filterCategory('drink')" class="cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-cat="drink">Đồ uống/Vặt</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto -mx-5 sm:mx-0">
+                        <table class="w-full text-left border-collapse min-w-[540px]">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                    <th class="py-3 px-4 rounded-tl-xl">Tên món ăn</th>
+                                    <th class="py-3 px-3 text-right">100g</th>
+                                    <th class="py-3 px-3 text-right">1 Suất chuẩn</th>
+                                    <th class="py-3 px-3 text-right">Đạm / Tinh bột / Béo (100g)</th>
+                                    <th class="py-3 px-4 text-center rounded-tr-xl">Chọn</th>
+                                </tr>
+                            </thead>
+                            <tbody id="food-database-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN: Daily Meal Log & Calorie Budget Tracker (5 cols on lg) -->
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-22">
+                
+                <!-- Calorie Progress Card -->
+                <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-emerald-600"></i>
+                            Tổng kết hôm nay
+                        </h2>
+                        <span id="today-date-badge" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg"></span>
+                    </div>
+
+                    <!-- Calorie Big Numbers -->
+                    <div class="flex items-end justify-between mb-2">
+                        <div>
+                            <span class="text-xs text-slate-500 block">Đã nạp vào</span>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="total-consumed-kcal" class="text-3xl font-black text-slate-900">0</span>
+                                <span class="text-sm font-semibold text-slate-500">/ <span id="display-target-kcal">1900</span> kcal</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-500 block">Còn lại cho phép</span>
+                            <span id="remaining-kcal" class="text-lg font-extrabold text-emerald-600">1900 kcal</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/60 mb-4">
+                        <div id="calorie-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Daily Macro Summary -->
+                    <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+                        <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Tổng Đạm</span>
+                            <span id="total-protein" class="text-sm font-extrabold text-blue-700">0g</span>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Tổng Tinh bột</span>
+                            <span id="total-carbs" class="text-sm font-extrabold text-amber-700">0g</span>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Tổng Chất béo</span>
+                            <span id="total-fat" class="text-sm font-extrabold text-rose-700">0g</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Meal Log List -->
+                <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-900">Thực đơn chi tiết trong ngày</h3>
+                        <button onclick="clearAllLog()" id="clear-log-btn" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition hidden">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Xóa hết
+                        </button>
+                    </div>
+
+                    <div id="meal-log-container" class="space-y-4 max-h-[520px] overflow-y-auto pr-1">
+                        <!-- Empty State -->
+                        <div id="empty-log-state" class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                                <i class="fa-solid fa-utensils text-lg"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-700">Chưa có món ăn nào trong nhật ký</p>
+                            <p class="text-xs text-slate-500 mt-1">Tra cứu món ăn bên trái và bấm "Thêm vào thực đơn hôm nay" để theo dõi calo.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-5 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Số liệu dinh dưỡng tham khảo theo Bảng thành phần thực phẩm Việt Nam (Viện Dinh dưỡng Quốc gia) & phân tích AI.</p>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. CƠ SỞ DỮ LIỆU MÓN ĂN VIỆT NAM CHUẨN (TÍNH TRÊN 100G VÀ 1 SUẤT THỰC TẾ)
+        // =========================================================================
+        const VIETNAMESE_FOOD_DB = [
+            {
+                id: 'xoi-xeo',
+                name: 'Xôi xéo (hành phi, đỗ xanh, mỡ gà)',
+                category: 'sang',
+                cal100: 255, pro100: 6.2, carb100: 42.5, fat100: 6.8, fib100: 2.1,
+                servingWeight: 250,
+                servingLabel: '1 gói vừa (~250g)',
+                ingredients: 'Gạo nếp đồ chín, đỗ xanh đồ nghiền mịn, hành phi giòn, mỡ gà/dầu ăn.',
+                tip: 'Xôi xéo giàu tinh bột hấp thu nhanh và chất béo từ hành phi/mỡ gà. Khi giảm cân nên ăn gói nhỏ (~150g), dặn ít mỡ hành và ăn kèm ức gà hoặc trứng luộc.'
+            },
+            {
+                id: 'pho-bo-tai',
+                name: 'Phở bò tái (nước dùng trong)',
+                category: 'sang',
+                cal100: 82, pro100: 5.4, carb100: 10.2, fat100: 2.1, fib100: 0.5,
+                servingWeight: 550,
+                servingLabel: '1 bát tiêu chuẩn (~550g cả nước)',
+                ingredients: 'Bánh phở tươi (150g), thịt bò tái (80g), nước dùng ninh xương bò, hành lá, rau thơm.',
+                tip: 'Phở bò tái khá cân bằng dinh dưỡng. Để giảm cân hiệu quả, hãy xin ít bánh phở, không gọi nước béo và chừa lại khoảng 1/2 nước dùng.'
+            },
+            {
+                id: 'banh-mi-pate-trung',
+                name: 'Bánh mì pate trứng thịt chả',
+                category: 'sang',
+                cal100: 265, pro100: 10.5, carb100: 31.0, fat100: 11.2, fib100: 1.8,
+                servingWeight: 200,
+                servingLabel: '1 ổ đầy đủ (~200g)',
+                ingredients: 'Vỏ bánh mì đặc ruột (90g), pate gan, trứng ốp la/chả lụa, bơ sốt mayonnaise, dưa góp.',
+                tip: 'Sốt bơ và pate chiếm nhiều calo ẩn. Nên dặn người bán bỏ bơ/mayonnaise, tăng dưa chuột rau mùi để giảm ngay ~120 kcal.'
+            },
+            {
+                id: 'bun-cha-ha-noi',
+                name: 'Bún chả Hà Nội (chả nướng & bún)',
+                category: 'chinh',
+                cal100: 135, pro100: 7.8, carb100: 15.5, fat100: 4.6, fib100: 1.2,
+                servingWeight: 450,
+                servingLabel: '1 suất đầy đủ (~450g)',
+                ingredients: 'Bún tươi (200g), thịt ba chỉ & chả băm nướng (120g), nước mắm chua ngọt pha đường, đu đủ, rau sống.',
+                tip: 'Chả ba chỉ nướng và nước mắm đường chứa nhiều năng lượng. Hãy ăn nhiều rau sống, giảm bớt 1/3 lượng bún và hạn chế húp nước chấm.'
+            },
+            {
+                id: 'com-tam-suon-bi-cha',
+                name: 'Cơm tấm sườn bì chả',
+                category: 'chinh',
+                cal100: 175, pro100: 8.5, carb100: 20.5, fat100: 6.5, fib100: 0.9,
+                servingWeight: 450,
+                servingLabel: '1 đĩa đầy đủ (~450g)',
+                ingredients: 'Cơm tấm (200g), sườn cốt lết nướng mật ong, bì heo, chả trứng hấp, mỡ hành, nước mắm ngọt.',
+                tip: '1 đĩa cơm tấm đầy đủ có thể lên tới 750-800 kcal. Nên giảm nửa phần cơm, bỏ mỡ hành và ưu tiên ăn phần nạc của miếng sườn.'
+            },
+            {
+                id: 'com-trang',
+                name: 'Cơm trắng (gạo tẻ nấu chín)',
+                category: 'chinh',
+                cal100: 130, pro100: 2.7, carb100: 28.2, fat100: 0.3, fib100: 0.4,
+                servingWeight: 150,
+                servingLabel: '1 bát lưng (~150g)',
+                ingredients: 'Gạo tẻ trắng nấu chín với nước.',
+                tip: 'Cơm trắng không hề gây béo nếu ăn đúng định lượng. Nam giới giảm cân có thể ăn 1-1.5 bát lưng (150-200g) mỗi bữa chính kết hợp đạm nạc và rau.'
+            },
+            {
+                id: 'uc-ga-luoc',
+                name: 'Ức gà phi lê luộc / áp chảo không dầu',
+                category: 'clean',
+                cal100: 165, pro100: 31.0, carb100: 0.0, fat100: 3.6, fib100: 0.0,
+                servingWeight: 150,
+                servingLabel: '1 miếng vừa (~150g)',
+                ingredients: '100% thịt ức gà bỏ da.',
+                tip: 'Thực phẩm vàng cho người giảm cân và tăng cơ: siêu giàu protein giúp no lâu, giữ khối cơ bắp khi thâm hụt calo.'
+            },
+            {
+                id: 'trung-ga-luoc',
+                name: 'Trứng gà luộc (nguyên quả)',
+                category: 'clean',
+                cal100: 155, pro100: 12.6, carb100: 1.1, fat100: 10.6, fib100: 0.0,
+                servingWeight: 50,
+                servingLabel: '1 quả cỡ vừa (~50g)',
+                ingredients: 'Lòng trắng và lòng đỏ trứng gà luộc chín.',
+                tip: '1 quả trứng luộc chỉ khoảng 75-78 kcal nhưng cung cấp hơn 6g đạm chất lượng cao. Rất lý tưởng cho bữa sáng hoặc bữa phụ.'
+            },
+            {
+                id: 'khoai-lang-luoc',
+                name: 'Khoai lang mật / khoai lang vàng luộc',
+                category: 'clean',
+                cal100: 86, pro100: 1.6, carb100: 20.1, fat100: 0.1, fib100: 3.0,
+                servingWeight: 150,
+                servingLabel: '1 củ vừa (~150g)',
+                ingredients: 'Khoai lang tươi hấp hoặc luộc chín.',
+                tip: 'Nguồn tinh bột hấp thu chậm tuyệt vời thay thế cơm trắng hoặc bánh mì, nhiều chất xơ giúp ổn định đường huyết.'
+            },
+            {
+                id: 'bun-dau-mam-tom',
+                name: 'Bún đậu mắm tôm thập cẩm',
+                category: 'chinh',
+                cal100: 168, pro100: 7.5, carb100: 16.0, fat100: 8.2, fib100: 1.1,
+                servingWeight: 500,
+                servingLabel: '1 mẹt 1 người ăn (~500g)',
+                ingredients: 'Bún lá, đậu hũ rán ngập dầu, chả cốm chiên, thịt chân giò luộc, nem chua rán, mắm tôm pha dầu nóng.',
+                tip: 'Món này nhiều dầu chiên từ đậu rán, chả cốm, nem rán. Khi ăn kiêng hãy ưu tiên thịt luộc, bún lá, rau kinh giới và hạn chế đồ chiên.'
+            },
+            {
+                id: 'banh-cuon-nong',
+                name: 'Bánh cuốn nhân thịt mộc nhĩ + chả lụa',
+                category: 'sang',
+                cal100: 145, pro100: 6.5, carb100: 19.5, fat100: 4.5, fib100: 0.8,
+                servingWeight: 300,
+                servingLabel: '1 đĩa tiêu chuẩn (~300g)',
+                ingredients: 'Bột gạo tráng mỏng hấp chín, thịt băm mộc nhĩ, 2 miếng chả lụa, hành phi, nước mắm pha.',
+                tip: 'Lượng calo vừa phải (khoảng 435 kcal/đĩa). Nên ăn kèm nhiều rau giá trụng và hạn chế chan quá nhiều nước mắm ngọt.'
+            },
+            {
+                id: 'chuoi-tieu',
+                name: 'Chuối tiêu chín',
+                category: 'clean',
+                cal100: 89, pro100: 1.1, carb100: 22.8, fat100: 0.3, fib100: 2.6,
+                servingWeight: 120,
+                servingLabel: '1 quả vừa (~120g bỏ vỏ)',
+                ingredients: 'Chuối chín tự nhiên.',
+                tip: 'Bữa phụ hoàn hảo trước buổi tập gym/chạy bộ 30-45 phút để cung cấp năng lượng nhanh mà không nặng bụng.'
+            },
+            {
+                id: 'tra-sua-tran-chau',
+                name: 'Trà sữa trân châu đường đen (100% đường)',
+                category: 'drink',
+                cal100: 95, pro100: 0.8, carb100: 17.5, fat100: 2.4, fib100: 0.2,
+                servingWeight: 500,
+                servingLabel: '1 ly size M (~500ml)',
+                ingredients: 'Trà đen, bột kem béo/sữa đặc, siro đường đen, trân châu tinh bột sắn.',
+                tip: '1 ly size M chứa tới ~475 kcal (tương đương 2.5 bát cơm trắng) và rất nhiều đường. Nếu thèm hãy chọn 0-30% đường và bỏ trân châu.'
+            },
+            {
+                id: 'ca-phe-sua-da',
+                name: 'Cà phê sữa đá Việt Nam',
+                category: 'drink',
+                cal100: 68, pro100: 1.4, carb100: 11.2, fat100: 1.9, fib100: 0.0,
+                servingWeight: 250,
+                servingLabel: '1 ly tiêu chuẩn (~250ml cả đá)',
+                ingredients: 'Cà phê phin nguyên chất, sữa đặc có đường (khoảng 30-40g), đá viên.',
+                tip: 'Sữa đặc chiếm phần lớn calo trong ly cà phê. Để giảm cân nên chuyển sang cà phê đen không đường (chỉ ~5-10 kcal) hoặc bạc xỉu ít sữa.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE MANAGEMENT
+        // =========================================================================
+        let currentFood = null; // Stores per-100g base data of currently selected/analyzed food
+        let currentCategoryFilter = 'all';
+        let dailyLog = [];
+        let dailyTarget = 1900;
+
+        // =========================================================================
+        // 3. INITIALIZATION & LOCAL STORAGE
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Display formatted date
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
+            document.getElementById('today-date-badge').textContent = dateStr;
+
+            // Load saved data from localStorage
+            loadFromStorage();
+
+            // Render initial food database table
+            renderFoodTable(VIETNAMESE_FOOD_DB);
+
+            // Select default food ("Xôi xéo") on load
+            selectDatabaseFood(VIETNAMESE_FOOD_DB[0], false);
+
+            // Setup target input listener
+            const targetInput = document.getElementById('daily-target-input');
+            targetInput.value = dailyTarget;
+            targetInput.addEventListener('change', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (val && val >= 500 && val <= 10000) {
+                    dailyTarget = val;
+                    saveToStorage();
+                    updateDailySummaryUI();
+                    showToast(`Đã cập nhật mục tiêu: ${dailyTarget} kcal/ngày`, 'success');
+                }
+            });
+        });
+
+        function loadFromStorage() {
+            try {
+                const todayKey = new Date().toISOString().split('T')[0];
+                const savedData = JSON.parse(localStorage.getItem('nhipCaloViet_v1') || '{}');
+                
+                if (savedData.dailyTarget) {
+                    dailyTarget = savedData.dailyTarget;
+                }
+                if (savedData.date === todayKey && Array.isArray(savedData.log)) {
+                    dailyLog = savedData.log;
+                } else {
+                    dailyLog = [];
+                }
+                renderMealLog();
+                updateDailySummaryUI();
+            } catch (err) {
+                console.error('Lỗi đọc dữ liệu lưu trữ:', err);
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                const todayKey = new Date().toISOString().split('T')[0];
+                const payload = {
+                    date: todayKey,
+                    dailyTarget: dailyTarget,
+                    log: dailyLog
+                };
+                localStorage.setItem('nhipCaloViet_v1', JSON.stringify(payload));
+            } catch (err) {
+                console.error('Lỗi lưu dữ liệu:', err);
+            }
+        }
+
+        // =========================================================================
+        // 4. DATABASE FILTERING & SELECTION
+        // =========================================================================
+        function handleSearchInput(query) {
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (query.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const normalized = removeVietnameseTones(query.toLowerCase().trim());
+            const filtered = VIETNAMESE_FOOD_DB.filter(item => {
+                const matchCat = currentCategoryFilter === 'all' || item.category === currentCategoryFilter;
+                const matchText = !normalized || 
+                    removeVietnameseTones(item.name.toLowerCase()).includes(normalized) ||
+                    removeVietnameseTones(item.ingredients.toLowerCase()).includes(normalized);
+                return matchCat && matchText;
+            });
+
+            renderFoodTable(filtered);
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('food-query');
+            input.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            handleSearchInput('');
+            input.focus();
+        }
+
+        function filterCategory(cat) {
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+                } else {
+                    btn.className = 'cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            handleSearchInput(document.getElementById('food-query').value);
+        }
+
+        function renderFoodTable(list) {
+            const tbody = document.getElementById('food-database-tbody');
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
+                            Không tìm thấy món này trong danh sách có sẵn. 
+                            <button onclick="analyzeWithAI()" class="text-emerald-600 font-bold underline ml-1 hover:text-emerald-700">
+                                Bấm vào đây để AI tính toán ngay!
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = list.map(food => {
+                const servingKcal = Math.round((food.cal100 * food.servingWeight) / 100);
+                return `
+                    <tr class="hover:bg-emerald-50/50 transition cursor-pointer group" onclick='selectDatabaseFoodById("${food.id}")'>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800 group-hover:text-emerald-700 transition">${food.name}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${food.servingLabel}</div>
+                        </td>
+                        <td class="py-3 px-3 text-right font-bold text-slate-700">${food.cal100} <span class="text-[11px] font-normal text-slate-400">kcal</span></td>
+                        <td class="py-3 px-3 text-right font-bold text-emerald-700">${servingKcal} <span class="text-[11px] font-normal text-emerald-600">kcal</span></td>
+                        <td class="py-3 px-3 text-right text-xs text-slate-600">
+                            <span class="text-blue-700 font-semibold">${food.pro100}g</span> / 
+                            <span class="text-amber-700 font-semibold">${food.carb100}g</span> / 
+                            <span class="text-rose-700 font-semibold">${food.fat100}g</span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white text-slate-600 transition">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function selectDatabaseFoodById(id) {
+            const found = VIETNAMESE_FOOD_DB.find(f => f.id === id);
+            if (found) {
+                selectDatabaseFood(found, true);
+            }
+        }
+
+        function selectDatabaseFood(food, scrollToTop = true) {
+            currentFood = {
+                ...food,
+                source: 'Dữ liệu chuẩn'
+            };
+            document.getElementById('food-query').value = food.name;
+            document.getElementById('clear-search-btn').classList.remove('hidden');
+            
+            // Default to 100g so user sees exact per-100g figures immediately, or keep current unit
+            recalculateCurrentFood();
+
+            if (scrollToTop && window.innerWidth < 1024) {
+                document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // =========================================================================
+        // 5. PORTION & NUTRITION RE-CALCULATION
+        // =========================================================================
+        function setQuickAmount(amount, unit) {
+            document.getElementById('food-amount').value = amount;
+            document.getElementById('food-unit').value = unit;
+            recalculateCurrentFood();
+        }
+
+        function handleUnitChange() {
+            const unit = document.getElementById('food-unit').value;
+            const amountInput = document.getElementById('food-amount');
+            if (unit === 'serving' && parseFloat(amountInput.value) >= 20) {
+                amountInput.value = 1;
+            } else if (unit === 'gram' && parseFloat(amountInput.value) <= 10) {
+                amountInput.value = 100;
+            }
+            recalculateCurrentFood();
+        }
+
+        function recalculateCurrentFood() {
+            if (!currentFood) return;
+
+            const amount = Math.max(0.1, parseFloat(document.getElementById('food-amount').value) || 100);
+            const unit = document.getElementById('food-unit').value;
+
+            let actualGrams = amount;
+            let portionText = `${amount}g`;
+
+            if (unit === 'serving') {
+                actualGrams = amount * (currentFood.servingWeight || 200);
+                portionText = `${amount} suất (~${Math.round(actualGrams)}g)`;
+            }
+
+            const ratio = actualGrams / 100;
+            const calcKcal = Math.round(currentFood.cal100 * ratio);
+            const calcPro = (currentFood.pro100 * ratio).toFixed(1);
+            const calcCarb = (currentFood.carb100 * ratio).toFixed(1);
+            const calcFat = (currentFood.fat100 * ratio).toFixed(1);
+            const calcFib = ((currentFood.fib100 || 0) * ratio).toFixed(1);
+
+            // Update Result Card UI
+            const badge = document.getElementById('res-source-badge');
+            badge.textContent = currentFood.source;
+            if (currentFood.source === 'Phân tích bởi AI') {
+                badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-800';
+            } else {
+                badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800';
+            }
+
+            document.getElementById('res-serving-info').textContent = currentFood.servingLabel || `1 suất ≈ ${currentFood.servingWeight}g`;
+            document.getElementById('res-food-name').textContent = `${currentFood.name} (${portionText})`;
+            document.getElementById('res-ingredients').textContent = `Thành phần: ${currentFood.ingredients}`;
+            document.getElementById('res-calories').textContent = calcKcal;
+            document.getElementById('res-protein').textContent = `${calcPro}g`;
+            document.getElementById('res-carbs').textContent = `${calcCarb}g`;
+            document.getElementById('res-fat').textContent = `${calcFat}g`;
+            document.getElementById('res-fiber').textContent = `${calcFib}g`;
+            document.getElementById('res-tip').textContent = currentFood.tip;
+        }
+
+        // =========================================================================
+        // 6. GEMINI AI STRUCTURED NUTRITION LOOKUP
+        // =========================================================================
+        async function analyzeWithAI() {
+            const queryInput = document.getElementById('food-query').value.trim();
+            if (!queryInput) {
+                showToast('Vui lòng nhập tên món ăn cần tra cứu!', 'error');
+                document.getElementById('food-query').focus();
+                return;
+            }
+
+            const overlay = document.getElementById('ai-loading-overlay');
+            const btn = document.getElementById('ai-analyze-btn');
+            overlay.classList.remove('hidden');
+            btn.disabled = true;
+
+            const systemPrompt = `Bạn là chuyên gia dinh dưỡng hàng đầu tại Việt Nam (am hiểu sâu sắc Bảng thành phần thực phẩm Việt Nam của Viện Dinh dưỡng Quốc gia và cách chế biến món ăn Việt thực tế).
+Nhiệm vụ: Phân tích chính xác giá trị dinh dưỡng của món ăn người dùng nhập vào.
+Yêu cầu bắt buộc:
+- Tính toán chỉ số chuẩn xác trên **100g** thành phẩm ăn được (cal100, pro100, carb100, fat100, fib100).
+- Ước lượng khối lượng thực tế của 1 suất/bát/cốc/cái phổ biến tại Việt Nam (servingWeight tính bằng gram, và mô tả servingLabel).
+- Liệt kê ngắn gọn các thành phần chính tạo nên lượng calo đó (ingredients).
+- Đưa ra 1 mẹo thực tế, ngắn gọn bằng tiếng Việt giúp người đang giảm cân ăn món này hiệu quả hơn (tip).`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Phân tích dinh dưỡng chuẩn xác cho món ăn: "${queryInput}"` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            name: { type: "STRING", description: "Tên món ăn chuẩn hóa bằng tiếng Việt" },
+                            cal100: { type: "NUMBER", description: "Lượng calo (kcal) trên 100g" },
+                            pro100: { type: "NUMBER", description: "Lượng đạm Protein (g) trên 100g" },
+                            carb100: { type: "NUMBER", description: "Lượng tinh bột Carb (g) trên 100g" },
+                            fat100: { type: "NUMBER", description: "Lượng chất béo Fat (g) trên 100g" },
+                            fib100: { type: "NUMBER", description: "Lượng chất xơ Fiber (g) trên 100g" },
+                            servingWeight: { type: "NUMBER", description: "Khối lượng trung bình của 1 suất/bát/cái chuẩn (gram)" },
+                            servingLabel: { type: "STRING", description: "Mô tả 1 suất chuẩn, ví dụ: '1 bát vừa (~350g)'" },
+                            ingredients: { type: "STRING", description: "Các thành phần nguyên liệu chính và gia vị nhiều calo" },
+                            tip: { type: "STRING", description: "Lời khuyên thực tế để ăn món này khi đang giảm cân" }
+                        },
+                        required: ["name", "cal100", "pro100", "carb100", "fat100", "fib100", "servingWeight", "servingLabel", "ingredients", "tip"]
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!rawText) {
+                    throw new Error('Không nhận được dữ liệu phản hồi từ AI');
+                }
+
+                const parsed = JSON.parse(rawText);
+                currentFood = {
+                    id: 'ai-' + Date.now(),
+                    name: parsed.name || queryInput,
+                    cal100: Number(parsed.cal100) || 0,
+                    pro100: Number(parsed.pro100) || 0,
+                    carb100: Number(parsed.carb100) || 0,
+                    fat100: Number(parsed.fat100) || 0,
+                    fib100: Number(parsed.fib100) || 0,
+                    servingWeight: Number(parsed.servingWeight) || 200,
+                    servingLabel: parsed.servingLabel || `1 suất (~${parsed.servingWeight || 200}g)`,
+                    ingredients: parsed.ingredients || 'Theo công thức chế biến tiêu chuẩn.',
+                    tip: parsed.tip || 'Kiểm soát khẩu phần ăn phù hợp với mục tiêu calo trong ngày.',
+                    source: 'Phân tích bởi AI'
+                };
+
+                recalculateCurrentFood();
+                showToast(`AI đã tính xong dinh dưỡng cho "${currentFood.name}"`, 'success');
+            } catch (error) {
+                console.error('Lỗi tra cứu AI:', error);
+                showToast('Không thể kết nối AI lúc này. Vui lòng thử lại sau!', 'error');
+            } finally {
+                overlay.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (res.status === 429 || res.status >= 500) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`HTTP ${res.status}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 7. DAILY MEAL LOG & CALORIE BUDGET TRACKER
+        // =========================================================================
+        function addCurrentFoodToLog() {
+            if (!currentFood) return;
+
+            const amount = Math.max(0.1, parseFloat(document.getElementById('food-amount').value) || 100);
+            const unit = document.getElementById('food-unit').value;
+            const mealType = document.getElementById('meal-category-select').value;
+
+            let actualGrams = amount;
+            let portionLabel = `${amount}g`;
+            if (unit === 'serving') {
+                actualGrams = amount * (currentFood.servingWeight || 200);
+                portionLabel = `${amount} suất (~${Math.round(actualGrams)}g)`;
+            }
+
+            const ratio = actualGrams / 100;
+            const logEntry = {
+                entryId: Date.now(),
+                mealType: mealType,
+                name: currentFood.name,
+                portion: portionLabel,
+                grams: Math.round(actualGrams),
+                kcal: Math.round(currentFood.cal100 * ratio),
+                protein: Number((currentFood.pro100 * ratio).toFixed(1)),
+                carbs: Number((currentFood.carb100 * ratio).toFixed(1)),
+                fat: Number((currentFood.fat100 * ratio).toFixed(1))
+            };
+
+            dailyLog.push(logEntry);
+            saveToStorage();
+            renderMealLog();
+            updateDailySummaryUI();
+            showToast(`Đã thêm "${logEntry.name}" vào Bữa ${mealType.toLowerCase()}`, 'success');
+        }
+
+        function removeLogItem(entryId) {
+            dailyLog = dailyLog.filter(item => item.entryId !== entryId);
+            saveToStorage();
+            renderMealLog();
+            updateDailySummaryUI();
+            showToast('Đã xóa món khỏi thực đơn', 'info');
+        }
+
+        function clearAllLog() {
+            dailyLog = [];
+            saveToStorage();
+            renderMealLog();
+            updateDailySummaryUI();
+            showToast('Đã làm mới thực đơn hôm nay', 'info');
+        }
+
+        function renderMealLog() {
+            const container = document.getElementById('meal-log-container');
+            const clearBtn = document.getElementById('clear-log-btn');
+
+            if (dailyLog.length === 0) {
+                clearBtn.classList.add('hidden');
+                container.innerHTML = `
+                    <div id="empty-log-state" class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-utensils text-lg"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Chưa có món ăn nào trong nhật ký</p>
+                        <p class="text-xs text-slate-500 mt-1">Tra cứu món ăn bên trái và bấm "Thêm vào thực đơn hôm nay" để theo dõi calo.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+
+            const meals = [
+                { key: 'Sáng', icon: '🌅', label: 'Bữa sáng' },
+                { key: 'Trưa', icon: '☀️', label: 'Bữa trưa' },
+                { key: 'Tối', icon: '🌙', label: 'Bữa tối' },
+                { key: 'Phụ', icon: '🍎', label: 'Bữa phụ / Ăn vặt' }
+            ];
+
+            let html = '';
+            meals.forEach(m => {
+                const items = dailyLog.filter(i => i.mealType === m.key);
+                if (items.length === 0) return;
+
+                const mealTotalKcal = items.reduce((sum, i) => sum + i.kcal, 0);
+
+                html += `
+                    <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/70">
+                            <span class="text-xs font-bold text-slate-800">${m.icon} ${m.label}</span>
+                            <span class="text-xs font-extrabold text-emerald-700">${mealTotalKcal} kcal</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${items.map(item => `
+                                <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-100 shadow-2xs">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-bold text-slate-800 truncate">${item.name}</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">
+                                            ${item.portion} • Đạm: ${item.protein}g • Carb: ${item.carbs}g • Béo: ${item.fat}g
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="text-xs font-extrabold text-slate-900">${item.kcal} kcal</span>
+                                        <button onclick="removeLogItem(${item.entryId})" title="Xóa món"
+                                            class="w-6 h-6 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition">
+                                            <i class="fa-solid fa-xmark text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateDailySummaryUI() {
+            const totalKcal = dailyLog.reduce((sum, item) => sum + item.kcal, 0);
+            const totalPro = dailyLog.reduce((sum, item) => sum + item.protein, 0);
+            const totalCarb = dailyLog.reduce((sum, item) => sum + item.carbs, 0);
+            const totalFat = dailyLog.reduce((sum, item) => sum + item.fat, 0);
+
+            document.getElementById('total-consumed-kcal').textContent = totalKcal;
+            document.getElementById('display-target-kcal').textContent = dailyTarget;
+            document.getElementById('total-protein').textContent = `${totalPro.toFixed(1)}g`;
+            document.getElementById('total-carbs').textContent = `${totalCarb.toFixed(1)}g`;
+            document.getElementById('total-fat').textContent = `${totalFat.toFixed(1)}g`;
+
+            const remaining = dailyTarget - totalKcal;
+            const remEl = document.getElementById('remaining-kcal');
+            const barEl = document.getElementById('calorie-progress-bar');
+
+            const pct = Math.min(100, Math.round((totalKcal / dailyTarget) * 100));
+            barEl.style.width = `${pct}%`;
+
+            if (remaining >= 0) {
+                remEl.textContent = `${remaining} kcal`;
+                remEl.className = 'text-lg font-extrabold text-emerald-600';
+                barEl.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500';
+            } else {
+                remEl.textContent = `Vượt ${Math.abs(remaining)} kcal`;
+                remEl.className = 'text-lg font-extrabold text-rose-600';
+                barEl.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500';
+            }
+        }
+
+        // =========================================================================
+        // 8. UTILITIES (CLIPBOARD, TOAST, VIETNAMESE NORMALIZATION)
+        // =========================================================================
+        function copySummaryToClipboard() {
+            const totalKcal = dailyLog.reduce((sum, item) => sum + item.kcal, 0);
+            const totalPro = dailyLog.reduce((sum, item) => sum + item.protein, 0).toFixed(1);
+            const totalCarb = dailyLog.reduce((sum, item) => sum + item.carbs, 0).toFixed(1);
+            const totalFat = dailyLog.reduce((sum, item) => sum + item.fat, 0).toFixed(1);
+
+            let text = `📊 BÁO CÁO CALO HÔM NAY (${new Date().toLocaleDateString('vi-VN')})\n`;
+            text += `• Tổng năng lượng: ${totalKcal} / ${dailyTarget} kcal\n`;
+            text += `• Chỉ số Macro: Đạm ${totalPro}g | Tinh bột ${totalCarb}g | Chất béo ${totalFat}g\n`;
+            text += `------------------------------------\n`;
+
+            if (dailyLog.length === 0) {
+                text += `(Chưa ghi nhận món ăn nào)\n`;
+            } else {
+                dailyLog.forEach(item => {
+                    text += `- [Bữa ${item.mealType}] ${item.name} (${item.portion}): ${item.kcal} kcal\n`;
+                });
+            }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép báo cáo thực đơn vào bộ nhớ tạm!', 'success');
+            } catch (err) {
+                showToast('Không thể sao chép tự động.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-800',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
+                error: '<i class="fa-solid fa-circle-exclamation text-white"></i>',
+                info: '<i class="fa-solid fa-circle-info text-sky-400"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+            toast.innerHTML = `${icons[type] || icons.success}<span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function removeVietnameseTones(str) {
+            return str.normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D');
+        }
+    </script>
+</body>
+</html>
