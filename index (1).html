@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nhịp Calo" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Nhịp Calo & TDEE — Theo Dõi Dinh Dưỡng</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #38bdf8;
+      --fat: #f59e0b;
+      --carb: #a78bfa;
+      --fiber: #34d399;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: calc(var(--safe-top) + 8px);
+      padding-bottom: calc(var(--safe-bottom) + 78px);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .day-toggle {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .day-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .day-toggle button.active.train {
+      background: var(--primary);
+      color: #052e16;
+    }
+    .day-toggle button.active.rest {
+      background: var(--accent);
+      color: #082f49;
+    }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .date-bar button {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .date-bar input[type="date"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: center;
+      font-family: inherit;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+    .progress-wrap {
+      margin-bottom: 10px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+    }
+    .bar-bg {
+      height: 10px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .fat-alert {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .fat-alert.show { display: block; }
+    .notice-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .meal-group {
+      margin-bottom: 12px;
+    }
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--card-2);
+      border-radius: 11px;
+      margin-bottom: 6px;
+    }
+    .meal-header span {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .meal-header small {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+    .btn-add-mini {
+      background: var(--primary);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .food-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+    }
+    .food-item:last-child { border-bottom: none; }
+    .food-name {
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .badge-est {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .badge-raw {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .badge-unknown {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .food-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .food-note {
+      font-size: 0.74rem;
+      color: #fcd34d;
+      margin-top: 3px;
+      font-style: italic;
+    }
+    .food-right {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .food-kcal {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .food-pro {
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .food-fat {
+      font-size: 0.73rem;
+      color: var(--fat);
+      font-weight: 600;
+    }
+    .food-fat.unknown {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .empty-msg {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+    /* Form controls */
+    .form-row { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 9px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--warn); }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(var(--safe-bottom) + 4px);
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 1.15rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 540px;
+      border-radius: 20px 20px 0 0;
+      border-top: 1px solid var(--border);
+      padding: 16px 16px calc(var(--safe-bottom) + 16px);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .ref-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: var(--card-2);
+      border-radius: 11px;
+      margin-bottom: 8px;
+      gap: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+    .ref-item.selected {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .ref-info strong { font-size: 0.88rem; display: block; }
+    .ref-info span { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #052e16;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    /* Lookup Inspector Card (giống Bảng tra cứu calo & dinh dưỡng món Việt) */
+    .lookup-inspector {
+      background: linear-gradient(145deg, #162236, #1e293b);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .inspector-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+    }
+    .inspector-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .gram-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .gram-chip {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gram-chip.active {
+      background: var(--primary);
+      color: #052e16;
+      border-color: var(--primary);
+    }
+    .macro-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .macro-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .macro-box .m-lbl {
+      font-size: 0.66rem;
+      color: var(--muted);
+      display: block;
+    }
+    .macro-box .m-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: block;
+      margin-top: 2px;
+    }
+    .macro-bar-split {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #0b1220;
+      margin-bottom: 8px;
+    }
+    .tip-box {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #a7f3d0;
+      margin-bottom: 10px;
+    }
+    .history-card {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .fat-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .fat-stat-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .fat-stat-card .period {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .fat-stat-card .main-num {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--fat);
+      display: block;
+    }
+    .fat-stat-card .sub-num {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Nhịp Calo & TDEE</h1>
+        <p id="goalSummaryText">Giảm ~0.5 kg/tuần • Giữ & phát triển cơ</p>
+      </div>
+      <div class="day-toggle">
+        <button id="btnTrainDay" class="active train" onclick="setDayType('train')">Ngày Tập</button>
+        <button id="btnRestDay" onclick="setDayType('rest')">Ngày Nghỉ</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: NHẬT KÝ HÔM NAY -->
+    <section id="tab-today" class="tab-pane active">
+      <div class="date-bar">
+        <button onclick="shiftDate(-1)">‹</button>
+        <input type="date" id="currentDate" onchange="onDateChange()" />
+        <button onclick="shiftDate(1)">›</button>
+      </div>
+
+      <div class="card">
+        <div class="summary-grid">
+          <div class="stat-box">
+            <span class="stat-label">Mục tiêu nạp</span>
+            <span class="stat-val" id="targetKcalDisplay">2,250</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Đã nạp</span>
+            <span class="stat-val" id="eatenKcalDisplay" style="color: var(--primary);">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Còn lại</span>
+            <span class="stat-val" id="remainKcalDisplay">2,250</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>Tiến độ Calo (<span id="tdeeLabel">TDEE tập: 2,750 kcal</span>)</span>
+            <strong id="kcalPct">0%</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="kcalBar"></div></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>Đạm (Protein nuôi cơ): <strong id="eatenProDisplay">0g</strong> / <span id="targetProDisplay">182g</span></span>
+            <strong id="proPct" style="color: var(--accent);">0%</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="proBar" style="background: var(--accent);"></div></div>
+        </div>
+
+        <div class="progress-wrap" style="margin-bottom: 0;">
+          <div class="progress-head">
+            <span>
+              Chất béo (Fat): <strong id="eatenFatDisplay">0g</strong> / <span id="targetFatDisplay">70g</span>
+              <small id="remainFatDisplay" style="color: var(--muted);">(còn 70g)</small>
+            </span>
+            <strong id="fatPct" style="color: var(--fat);">0%</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="fatBar" style="background: var(--fat);"></div></div>
+          <div id="fatUnknownHint" style="display:none; font-size: 0.73rem; color: var(--muted); margin-top: 5px;">
+            ℹ️ Có <span id="fatUnknownCount">0</span> món chưa xác định chất béo (không tính là 0g).
+          </div>
+          <div id="fatOverAlert" class="fat-alert">
+            ⚠️ Đã vượt mục tiêu chất béo ngày (<span id="fatOverAmount">0g</span>). Nên ưu tiên thực phẩm nạc hơn ở các bữa còn lại.
+          </div>
+        </div>
+      </div>
+
+      <div class="notice-banner">
+        <span>⚠️</span>
+        <div>
+          <strong>Lưu ý đối chiếu:</strong> Các chỉ số calo, protein & chất béo dưới đây được đối chiếu từ <em>Bảng tra cứu gốc (100g)</em>. Nếu bạn không cân trực tiếp nguyên liệu sống trước khi nấu, con số chỉ mang tính <strong>ước tính tương đối</strong> (sai số 10–25% tùy dầu mỡ/nước).
+        </div>
+      </div>
+
+      <div id="mealsContainer"></div>
+    </section>
+
+    <!-- TAB 2: BẢNG TRA CỨU CALO & DINH DƯỠNG MÓN VIỆT -->
+    <section id="tab-lookup" class="tab-pane">
+      <!-- Bảng tính quy đổi chi tiết (Calo, Đạm, Carb, Béo, Xơ + Khẩu phần thực tế + Mẹo giảm cân) -->
+      <div class="lookup-inspector" id="lookupInspector">
+        <div class="inspector-head">
+          <div>
+            <h2 class="inspector-title" id="inspName">Xôi xéo (nấu chín, đậu xanh & hành phi)</h2>
+            <div class="inspector-sub" id="inspServingNote">1 suất / cốc vừa ≈ 180g</div>
+          </div>
+          <span class="badge-est" id="inspStateBadge">Đồ chín / Suất</span>
+        </div>
+
+        <div class="gram-presets">
+          <button class="gram-chip" onclick="setInspectorGrams(50)">50g</button>
+          <button class="gram-chip active" onclick="setInspectorGrams(100)">100g</button>
+          <button class="gram-chip" onclick="setInspectorGrams(150)">150g</button>
+          <button class="gram-chip" onclick="setInspectorGrams(200)">200g</button>
+          <button class="gram-chip" id="btnServingPreset" onclick="applyServingPreset()">1 suất (180g)</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label>Khối lượng quy đổi (gram)</label>
+            <input type="number" id="inspGramsInput" value="100" min="1" oninput="renderInspectorValues()" />
+          </div>
+          <div>
+            <label>Thêm nhanh vào bữa</label>
+            <select id="inspTargetMeal">
+              <option value="breakfast">🌅 Bữa Sáng</option>
+              <option value="lunch" selected>☀️ Bữa Trưa</option>
+              <option value="dinner">🌙 Bữa Tối</option>
+              <option value="snack">⚡ Bữa Phụ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="macro-cards">
+          <div class="macro-box">
+            <span class="m-lbl">Calo</span>
+            <span class="m-val" id="inspKcal" style="color: var(--primary);">275</span>
+          </div>
+          <div class="macro-box">
+            <span class="m-lbl">Đạm</span>
+            <span class="m-val" id="inspPro" style="color: var(--accent);">6.5g</span>
+          </div>
+          <div class="macro-box">
+            <span class="m-lbl">Tinh bột</span>
+            <span class="m-val" id="inspCarb" style="color: var(--carb);">44g</span>
+          </div>
+          <div class="macro-box">
+            <span class="m-lbl">Chất béo</span>
+            <span class="m-val" id="inspFat" style="color: var(--fat);">8.5g</span>
+          </div>
+          <div class="macro-box">
+            <span class="m-lbl">Chất xơ</span>
+            <span class="m-val" id="inspFiber" style="color: var(--fiber);">2.2g</span>
+          </div>
+        </div>
+
+        <div class="macro-bar-split" id="inspSplitBar" title="Tỷ lệ năng lượng Đạm / Tinh bột / Béo">
+          <div id="splitPro" style="background: var(--accent); width: 10%;"></div>
+          <div id="splitCarb" style="background: var(--carb); width: 62%;"></div>
+          <div id="splitFat" style="background: var(--fat); width: 28%;"></div>
+        </div>
+
+        <div class="tip-box" id="inspTip">
+          💡 <strong>Mẹo giảm cân & giữ cơ:</strong> Xôi xéo giàu năng lượng và mỡ hành; nếu ăn sáng nên giới hạn 100–130g và bổ sung thêm ức gà xé hoặc trứng luộc để đủ đạm.
+        </div>
+
+        <button class="btn-primary" onclick="logInspectedFood()">+ Ghi khẩu phần này vào nhật ký hôm nay</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Danh mục tra cứu món Việt & Nguyên liệu (100g)</h2>
+        <div class="form-row">
+          <input type="text" id="lookupSearch" placeholder="Tìm món (vd: xôi xéo, phở bò, cơm tấm, bún chả, ức gà, trà sữa...)" oninput="renderLookup()" />
+        </div>
+        <div class="pill-row" id="categoryPills"></div>
+        <div id="lookupList"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Thêm món mới vào bảng tra cứu gốc</h3>
+        <div class="form-row">
+          <label>Tên thực phẩm & trạng thái (nên ghi rõ Sống / Chín)</label>
+          <input type="text" id="customRefName" placeholder="VD: Thịt thăn lợn (cân sống)" />
+        </div>
+        <div class="grid-3">
+          <div class="form-row">
+            <label>Calo / 100g</label>
+            <input type="number" id="customRefKcal" placeholder="143" />
+          </div>
+          <div class="form-row">
+            <label>Đạm (g) / 100g</label>
+            <input type="number" step="0.1" id="customRefPro" placeholder="21" />
+          </div>
+          <div class="form-row">
+            <label>Chất béo (g)</label>
+            <input type="number" step="0.1" id="customRefFat" placeholder="3.5" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-row">
+            <label>Tinh bột (g)</label>
+            <input type="number" step="0.1" id="customRefCarb" placeholder="0" />
+          </div>
+          <div class="form-row">
+            <label>Chất xơ (g)</label>
+            <input type="number" step="0.1" id="customRefFiber" placeholder="0" />
+          </div>
+          <div class="form-row">
+            <label>1 suất (gram)</label>
+            <input type="number" id="customRefServing" placeholder="150" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Loại trạng thái</label>
+          <select id="customRefState">
+            <option value="raw">Cân sống</option>
+            <option value="cooked">Đồ chín / Suất</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Ghi chú / Mẹo dinh dưỡng (tùy chọn)</label>
+          <input type="text" id="customRefTip" placeholder="VD: Giàu đạm nạc, ít béo, hợp ăn sau tập." />
+        </div>
+        <button class="btn-primary" onclick="addCustomReference()">Lưu vào bảng tra cứu gốc</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: LỊCH SỬ THEO NGÀY -->
+    <section id="tab-history" class="tab-pane">
+      <div class="card">
+        <h2 class="section-title">Thống kê Chất béo (Fat)</h2>
+        <p style="font-size: 0.76rem; color: var(--muted); margin-top: 0; margin-bottom: 10px;">
+          Tổng hợp theo ngày đang chọn (<span id="statRefDateLabel"></span>) — chỉ cộng các món đã nhập chất béo.
+        </p>
+        <div class="fat-stat-grid">
+          <div class="fat-stat-card">
+            <span class="period">Ngày</span>
+            <span class="main-num" id="statFatDay">0g</span>
+            <span class="sub-num" id="statFatDaySub">Mục tiêu 70g</span>
+          </div>
+          <div class="fat-stat-card">
+            <span class="period">Tuần (T2–CN)</span>
+            <span class="main-num" id="statFatWeek">0g</span>
+            <span class="sub-num" id="statFatWeekSub">TB 0g/ngày</span>
+          </div>
+          <div class="fat-stat-card">
+            <span class="period">Tháng</span>
+            <span class="main-num" id="statFatMonth">0g</span>
+            <span class="sub-num" id="statFatMonthSub">TB 0g/ngày</span>
+          </div>
+        </div>
+        <div id="fatStatUnknownNote" style="font-size: 0.74rem; color: var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Lịch sử dinh dưỡng theo ngày</h2>
+        <p style="font-size: 0.78rem; color: var(--muted); margin-top: 0;">Chạm vào từng ngày để xem chi tiết hoặc sửa lại ước tính món ăn.</p>
+        <div id="historyList"></div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">Sao lưu / Khôi phục dữ liệu</h3>
+        <div class="grid-2">
+          <button class="btn-secondary" onclick="exportData()">Xuất JSON sao lưu</button>
+          <button class="btn-secondary" onclick="importDataPrompt()">Nhập JSON phục hồi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CÀI ĐẶT TDEE & MỤC TIÊU -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="card">
+        <h2 class="section-title">Thông số cơ thể & TDEE</h2>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Cân nặng hiện tại (kg)</label>
+            <input type="number" step="0.1" id="setWeight" value="91" />
+          </div>
+          <div class="form-row">
+            <label>Chiều cao (cm)</label>
+            <input type="number" id="setHeight" value="175" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Tuổi</label>
+            <input type="number" id="setAge" value="23" />
+          </div>
+          <div class="form-row">
+            <label>Giới tính</label>
+            <select id="setGender">
+              <option value="male">Nam</option>
+              <option value="female">Nữ</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>TDEE Ngày Tập (kcal)</label>
+            <input type="number" id="setTdeeTrain" value="2750" />
+          </div>
+          <div class="form-row">
+            <label>TDEE Ngày Nghỉ (kcal)</label>
+            <input type="number" id="setTdeeRest" value="2350" />
+          </div>
+        </div>
+        <button class="btn-secondary" style="width: 100%; margin-bottom: 12px;" onclick="autoEstimateTdee()">Tính gợi ý TDEE tự động từ cân nặng</button>
+
+        <div class="form-row">
+          <label>Tốc độ giảm mỡ mục tiêu (0.3 – 0.7 kg/tuần)</label>
+          <select id="setLossRate">
+            <option value="330">Nhẹ nhàng: ~0.3 kg/tuần (-330 kcal/ngày) — Tối ưu tăng cơ</option>
+            <option value="500" selected>Cân bằng: ~0.5 kg/tuần (-500 kcal/ngày) — Giảm mỡ giữ cơ</option>
+            <option value="650">Tập trung: ~0.65 kg/tuần (-650 kcal/ngày) — Siết mỡ nhanh</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Mục tiêu Đạm (g/kg cân nặng)</label>
+            <select id="setProPerKg">
+              <option value="1.8">1.8g / kg (Tiêu chuẩn)</option>
+              <option value="2.0" selected>2.0g / kg (Giảm mỡ giữ cơ)</option>
+              <option value="2.2">2.2g / kg (Tập cường độ cao)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Mục tiêu Chất béo (g/ngày)</label>
+            <input type="number" step="1" min="10" id="setTargetFat" value="70" placeholder="70" />
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="saveSettings()">Lưu cấu hình TDEE & Mục tiêu</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('today', this)">
+      <span class="nav-icon">📊</span><span>Hôm nay</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('lookup', this)">
+      <span class="nav-icon">📖</span><span>Tra Calo</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('history', this)">
+      <span class="nav-icon">🗓️</span><span>Lịch sử</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('settings', this)">
+      <span class="nav-icon">⚙️</span><span>TDEE</span>
+    </button>
+  </nav>
+
+  <!-- MODAL THÊM / SỬA MÓN ĂN -->
+  <div class="modal-backdrop" id="foodModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="modalTitle" style="margin:0; font-size:1rem;">Thêm món ăn</h3>
+        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="form-row">
+        <label>Chọn nhanh từ bảng tra cứu gốc (tự tính theo gram)</label>
+        <select id="modalRefSelect" onchange="applyRefToModal()">
+          <option value="">-- Nhập thủ công hoặc chọn món mẫu --</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-row">
+          <label>Bữa ăn</label>
+          <select id="modalMeal">
+            <option value="breakfast">Bữa Sáng</option>
+            <option value="lunch">Bữa Trưa</option>
+            <option value="dinner">Bữa Tối</option>
+            <option value="snack">Bữa Phụ / Trước-Sau tập</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Khối lượng (gram)</label>
+          <input type="number" id="modalGrams" value="100" oninput="recalcModalFromRef()" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Tên món ăn</label>
+        <input type="text" id="modalName" placeholder="VD: Xôi xéo hành phi / Ức gà áp chảo" />
+      </div>
+
+      <div class="grid-3">
+        <div class="form-row">
+          <label>Calo (kcal)</label>
+          <input type="number" id="modalKcal" placeholder="280" />
+        </div>
+        <div class="form-row">
+          <label>Đạm (g)</label>
+          <input type="number" step="0.1" id="modalPro" placeholder="25" />
+        </div>
+        <div class="form-row">
+          <label>Chất béo (g)</label>
+          <input type="number" step="0.1" id="modalFat" placeholder="Chưa xác định" />
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="modalIsEstimated" checked onchange="toggleNoteBox()" />
+        <span>Chưa cân chính xác nguyên liệu sống (ước lượng bằng mắt/bát/suất)</span>
+      </label>
+
+      <div class="form-row" id="noteBox">
+        <label>Ghi chú sai số / cách ước lượng</label>
+        <input type="text" id="modalNote" placeholder="VD: Ước lượng 1 cốc xôi quán ~150g, có mỡ hành..." />
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="btnDeleteFood" class="btn-danger" style="display:none; flex:1;" onclick="deleteCurrentFood()">Xóa món</button>
+        <button class="btn-primary" style="flex:2;" onclick="saveFoodEntry()">Lưu món ăn</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_REF_FOODS = [
+      {
+        id: 'r1',
+        name: 'Xôi xéo (nấu chín, có đậu xanh & hành phi)',
+        kcal100: 275, pro100: 6.5, carb100: 44.0, fat100: 8.5, fiber100: 2.2,
+        servingG: 180, servingLabel: '1 suất / cốc vừa (~180g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Mật độ calo cao do nếp và mỡ hành. Nếu ăn sáng khi siết mỡ, nên ăn 100–130g và kèm thêm thịt nạc/trứng luộc.'
+      },
+      {
+        id: 'r15',
+        name: 'Phở bò tái (cả bánh phở, thịt bò & nước dùng)',
+        kcal100: 95, pro100: 5.5, carb100: 11.8, fat100: 2.8, fiber100: 0.6,
+        servingG: 500, servingLabel: '1 bát tô tiêu chuẩn (~500g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Nên gọi thịt tái/nạm nạc thay vì gầu mỡ và hạn chế húp hết nước béo để giảm 100–150 kcal chất béo thừa.'
+      },
+      {
+        id: 'r16',
+        name: 'Cơm tấm sườn bì chả (suất quán trung bình)',
+        kcal100: 165, pro100: 7.8, carb100: 19.5, fat100: 6.2, fiber100: 0.9,
+        servingG: 420, servingLabel: '1 đĩa đầy đủ (~420g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Một đĩa đầy đủ thường vượt 650–700 kcal và ~26g béo. Nên bỏ bớt mỡ hành, chọn sườn nạc và ăn kèm nhiều dưa leo/cà chua.'
+      },
+      {
+        id: 'r17',
+        name: 'Bún chả Hà Nội (bún, thịt nướng & nước chấm)',
+        kcal100: 135, pro100: 6.8, carb100: 14.5, fat100: 5.5, fiber100: 1.0,
+        servingG: 450, servingLabel: '1 suất tiêu chuẩn (~450g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Chả băm thường dùng thịt ba chỉ nhiều mỡ; nên ưu tiên chả miếng nạc và ăn nhiều rau sống đi kèm.'
+      },
+      {
+        id: 'r21',
+        name: 'Bánh mì thịt nguội / chả lụa Việt Nam',
+        kcal100: 245, pro100: 9.2, carb100: 32.0, fat100: 8.8, fiber100: 1.8,
+        servingG: 180, servingLabel: '1 ổ đầy đủ (~180g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Pate và bơ/sốt mayonnaise chiếm phần lớn lượng béo; có thể dặn ít bơ/pate để giữ tổng calo quanh 380–420 kcal.'
+      },
+      {
+        id: 'r22',
+        name: 'Bún bò Huế (giò heo, thịt bò & nước dùng)',
+        kcal100: 105, pro100: 5.8, carb100: 11.2, fat100: 4.1, fiber100: 0.7,
+        servingG: 550, servingLabel: '1 tô tiêu chuẩn (~550g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Chọn thịt bắp bò nạc thay cho móng giò để cắt giảm đáng kể chất béo bão hòa.'
+      },
+      {
+        id: 'r23',
+        name: 'Gỏi cuốn tôm thịt (kèm nước chấm tương/mắm)',
+        kcal100: 115, pro100: 6.2, carb100: 15.0, fat100: 3.1, fiber100: 1.4,
+        servingG: 240, servingLabel: '3 cuốn (~240g)',
+        cat: 'Món Việt', state: 'cooked',
+        tip: 'Món rất thân thiện cho giảm mỡ giữ cơ vì ít dầu mỡ, nhiều rau tươi và đạm từ tôm/thịt luộc.'
+      },
+      {
+        id: 'r24',
+        name: 'Trà sữa trân châu đường đen (mức đường 70–100%)',
+        kcal100: 88, pro100: 0.8, carb100: 15.5, fat100: 2.5, fiber100: 0.2,
+        servingG: 500, servingLabel: '1 ly size M (~500ml)',
+        cat: 'Đồ uống', state: 'cooked',
+        tip: 'Một ly size M có thể tới 400–450 kcal đường lỏng. Nên chọn 0–30% đường và bỏ trân châu nếu đang thâm hụt calo.'
+      },
+      {
+        id: 'r25',
+        name: 'Cà phê sữa đá Việt Nam (sữa đặc)',
+        kcal100: 85, pro100: 1.8, carb100: 12.5, fat100: 2.8, fiber100: 0.0,
+        servingG: 200, servingLabel: '1 ly vừa (~200ml)',
+        cat: 'Đồ uống', state: 'cooked',
+        tip: 'Mỗi muỗng sữa đặc thêm ~65 kcal; có thể chuyển sang cà phê đen đá hoặc bạc xỉu ít sữa đặc.'
+      },
+      {
+        id: 'r2',
+        name: 'Cơm trắng nấu chín',
+        kcal100: 130, pro100: 2.7, carb100: 28.2, fat100: 0.3, fiber100: 0.4,
+        servingG: 150, servingLabel: '1 bát cơm vừa (~150g)',
+        cat: 'Tinh bột', state: 'cooked',
+        tip: 'Nguồn tinh bột sạch, hầu như không có chất béo; dễ kiểm soát lượng nạp khi ăn cùng thức ăn nạc.'
+      },
+      {
+        id: 'r3',
+        name: 'Gạo tẻ (cân sống trước khi nấu)',
+        kcal100: 360, pro100: 7.0, carb100: 79.0, fat100: 0.7, fiber100: 1.0,
+        servingG: 70, servingLabel: '1 phần ăn (~70g gạo khô)',
+        cat: 'Tinh bột', state: 'raw',
+        tip: 'Cân gạo khi còn khô trước lúc nấu cho độ chính xác cao nhất; 70g gạo sống nở thành ~180–190g cơm chín.'
+      },
+      {
+        id: 'r4',
+        name: 'Bánh mì Việt Nam (ổ không nhân)',
+        kcal100: 250, pro100: 8.0, carb100: 50.0, fat100: 1.5, fiber100: 2.3,
+        servingG: 90, servingLabel: '1 ổ vừa (~90g)',
+        cat: 'Tinh bột', state: 'cooked',
+        tip: 'Bánh mì không nhân ít béo; bạn có thể kẹp trứng ốp la không dầu hoặc ức gà xé để làm bữa sáng chuẩn macro.'
+      },
+      {
+        id: 'r5',
+        name: 'Khoai lang luộc / hấp',
+        kcal100: 86, pro100: 1.6, carb100: 20.1, fat100: 0.1, fiber100: 3.0,
+        servingG: 150, servingLabel: '1 củ vừa (~150g)',
+        cat: 'Tinh bột', state: 'cooked',
+        tip: 'Giàu chất xơ, no lâu và chỉ số đường huyết thấp hơn cơm trắng—rất hợp thay tinh bột vào ngày nghỉ tập.'
+      },
+      {
+        id: 'r6',
+        name: 'Yến mạch cán dẹt (cân khô)',
+        kcal100: 379, pro100: 13.2, carb100: 67.7, fat100: 6.5, fiber100: 10.1,
+        servingG: 50, servingLabel: '1 khẩu phần (~50g khô)',
+        cat: 'Tinh bột', state: 'raw',
+        tip: 'Giàu chất xơ hòa tan và đạm thực vật; kết hợp cùng Whey hoặc sữa tươi không đường tạo bữa phụ trước tập lý tưởng.'
+      },
+      {
+        id: 'r7',
+        name: 'Ức gà phi lê bỏ da (cân sống)',
+        kcal100: 120, pro100: 22.5, carb100: 0.0, fat100: 2.6, fiber100: 0.0,
+        servingG: 200, servingLabel: '1 miếng vừa (~200g sống)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Nguồn đạm nạc tối ưu nhất để giữ/tăng cơ khi thâm hụt calo; 200g sống cung cấp tới ~45g protein.'
+      },
+      {
+        id: 'r8',
+        name: 'Ức gà luộc / áp chảo không dầu (chín)',
+        kcal100: 165, pro100: 31.0, carb100: 0.0, fat100: 3.6, fiber100: 0.0,
+        servingG: 150, servingLabel: '1 phần chín (~150g)',
+        cat: 'Đạm', state: 'cooked',
+        tip: 'Thịt chín bị mất nước nên mật độ đạm trên 100g cao hơn thịt sống khoảng 30–35%.'
+      },
+      {
+        id: 'r9',
+        name: 'Thịt nạc vai / thăn lợn (cân sống)',
+        kcal100: 145, pro100: 20.5, carb100: 0.0, fat100: 6.5, fiber100: 0.0,
+        servingG: 150, servingLabel: '1 phần (~150g sống)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Chọn phần thăn hoặc nạc vai ít mỡ giắt để giữ lượng chất béo trong tầm kiểm soát.'
+      },
+      {
+        id: 'r10',
+        name: 'Thịt bò thăn / bắp bò (cân sống)',
+        kcal100: 135, pro100: 21.5, carb100: 0.0, fat100: 5.0, fiber100: 0.0,
+        servingG: 150, servingLabel: '1 phần (~150g sống)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Giàu sắt, kẽm và creatine tự nhiên hỗ trợ phục hồi sức mạnh sau các buổi tập nặng.'
+      },
+      {
+        id: 'r11',
+        name: 'Trứng gà (1 quả nguyên ~50g)',
+        kcal100: 143, pro100: 12.6, carb100: 0.7, fat100: 9.5, fiber100: 0.0,
+        servingG: 100, servingLabel: '2 quả nguyên (~100g)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Mỗi quả trứng chứa ~4.8g chất béo nằm ở lòng đỏ; nếu sắp chạm trần 70g béo/ngày, có thể dùng thêm lòng trắng trứng.'
+      },
+      {
+        id: 'r12',
+        name: 'Cá hồi / Cá basa phi lê (cân sống)',
+        kcal100: 180, pro100: 20.0, carb100: 0.0, fat100: 10.5, fiber100: 0.0,
+        servingG: 150, servingLabel: '1 khúc (~150g sống)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Cung cấp chất béo tốt Omega-3 hỗ trợ khớp và phục hồi viêm cơ, nhưng cần trừ vào quỹ 70g chất béo/ngày.'
+      },
+      {
+        id: 'r13',
+        name: 'Đậu phụ trắng (chưa rán)',
+        kcal100: 76, pro100: 8.1, carb100: 1.9, fat100: 4.8, fiber100: 0.3,
+        servingG: 150, servingLabel: '1 bìa vừa (~150g)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Ưu tiên luộc, hấp hoặc sốt cà chua ít dầu; đậu phụ rán ngập dầu sẽ tăng gấp đôi lượng chất béo.'
+      },
+      {
+        id: 'r14',
+        name: 'Whey Protein (bột đạm)',
+        kcal100: 400, pro100: 80.0, carb100: 8.0, fat100: 4.0, fiber100: 0.0,
+        servingG: 30, servingLabel: '1 muỗng tiêu chuẩn (~30g)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Giải pháp nhanh gọn giúp đạt mục tiêu 180g+ đạm/ngày mà chỉ tốn ~1.2g chất béo mỗi muỗng.'
+      },
+      {
+        id: 'r20',
+        name: 'Sữa tươi không đường (100ml)',
+        kcal100: 60, pro100: 3.1, carb100: 4.7, fat100: 3.3, fiber100: 0.0,
+        servingG: 220, servingLabel: '1 hộp / ly (~220ml)',
+        cat: 'Đạm', state: 'raw',
+        tip: 'Nếu muốn tiết kiệm chất béo trong ngày, có thể đổi sang sữa tươi tách béo (0% fat).'
+      },
+      {
+        id: 'r18',
+        name: 'Rau xanh luộc (cải, muống, súp lơ)',
+        kcal100: 25, pro100: 2.0, carb100: 4.2, fat100: 0.3, fiber100: 2.6,
+        servingG: 200, servingLabel: '1 đĩa vừa (~200g)',
+        cat: 'Rau & Béo', state: 'cooked',
+        tip: 'Nên ăn 300–400g rau mỗi ngày để tăng độ no dạ dày và hỗ trợ tiêu hóa khi ăn nhiều đạm.'
+      },
+      {
+        id: 'r19',
+        name: 'Dầu ăn / Mỡ lợn (nấu nướng)',
+        kcal100: 884, pro100: 0.0, carb100: 0.0, fat100: 100.0, fiber100: 0.0,
+        servingG: 5, servingLabel: '1 thìa cà phê (~5g)',
+        cat: 'Rau & Béo', state: 'raw',
+        tip: 'Mỗi thìa cà phê dầu ăn là 5g chất béo (45 kcal); dùng bình xịt dầu giúp tiết kiệm 10–15g béo mỗi bữa.'
+      }
+    ];
+
+    const MEAL_LABELS = {
+      breakfast: '🌅 Bữa Sáng',
+      lunch: '☀️ Bữa Trưa',
+      dinner: '🌙 Bữa Tối',
+      snack: '⚡ Bữa Phụ / Quanh buổi tập'
+    };
+
+    let state = {
+      settings: {
+        weight: 91,
+        height: 175,
+        age: 23,
+        gender: 'male',
+        tdeeTrain: 2750,
+        tdeeRest: 2350,
+        lossRate: 500,
+        proPerKg: 2.0,
+        targetFat: 70
+      },
+      refFoods: [...DEFAULT_REF_FOODS],
+      logs: {}
+    };
+
+    let selectedDate = new Date().toISOString().split('T')[0];
+    let editingItemId = null;
+    let selectedCat = 'Tất cả';
+    let inspectedRefId = 'r1';
+
+    function hasNumValue(val) {
+      return val !== null && val !== undefined && val !== '' && !Number.isNaN(Number(val));
+    }
+
+    function hasFatValue(val) {
+      return hasNumValue(val);
+    }
+
+    function formatGrams(val) {
+      const num = Number(val);
+      return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem('nhip_calo_phuc_v1');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state.settings = { ...state.settings, ...(parsed.settings || {}) };
+          if (!hasFatValue(state.settings.targetFat)) {
+            state.settings.targetFat = 70;
+          }
+          if (parsed.refFoods && parsed.refFoods.length) {
+            const defaultMap = new Map(DEFAULT_REF_FOODS.map(d => [d.id, d]));
+            const merged = parsed.refFoods.map(r => {
+              const def = defaultMap.get(r.id);
+              if (def) {
+                return {
+                  ...def,
+                  ...r,
+                  fat100: hasFatValue(r.fat100) ? r.fat100 : def.fat100,
+                  carb100: hasNumValue(r.carb100) ? r.carb100 : def.carb100,
+                  fiber100: hasNumValue(r.fiber100) ? r.fiber100 : def.fiber100,
+                  servingG: hasNumValue(r.servingG) ? r.servingG : def.servingG,
+                  servingLabel: r.servingLabel || def.servingLabel,
+                  tip: r.tip || def.tip
+                };
+              }
+              return r;
+            });
+            const existingIds = new Set(merged.map(r => r.id));
+            DEFAULT_REF_FOODS.forEach(def => {
+              if (!existingIds.has(def.id)) merged.push(def);
+            });
+            state.refFoods = merged;
+          }
+          state.logs = parsed.logs || {};
+        } catch (e) {}
+      }
+      if (!state.refFoods.some(r => r.id === inspectedRefId) && state.refFoods.length) {
+        inspectedRefId = state.refFoods[0].id;
+      }
+      document.getElementById('currentDate').value = selectedDate;
+      syncSettingsUI();
+    }
+
+    function saveState() {
+      localStorage.setItem('nhip_calo_phuc_v1', JSON.stringify(state));
+    }
+
+    function getDayLog(dateStr) {
+      if (!state.logs[dateStr]) {
+        state.logs[dateStr] = { dayType: 'train', items: [] };
+      }
+      return state.logs[dateStr];
+    }
+
+    function setDayType(type) {
+      const log = getDayLog(selectedDate);
+      log.dayType = type;
+      saveState();
+      renderToday();
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(selectedDate);
+      d.setDate(d.getDate() + delta);
+      selectedDate = d.toISOString().split('T')[0];
+      document.getElementById('currentDate').value = selectedDate;
+      renderToday();
+    }
+
+    function onDateChange() {
+      const val = document.getElementById('currentDate').value;
+      if (val) {
+        selectedDate = val;
+        renderToday();
+      }
+    }
+
+    function getTargetForDay(dayType) {
+      const s = state.settings;
+      const tdee = dayType === 'train' ? Number(s.tdeeTrain) : Number(s.tdeeRest);
+      const targetKcal = Math.max(1300, Math.round(tdee - Number(s.lossRate)));
+      const targetPro = Math.round(Number(s.weight) * Number(s.proPerKg));
+      const targetFat = hasFatValue(s.targetFat) && Number(s.targetFat) > 0 ? Number(s.targetFat) : 70;
+      return { tdee, targetKcal, targetPro, targetFat };
+    }
+
+    function summarizeItemsFat(items) {
+      let knownFat = 0;
+      let knownCount = 0;
+      let unknownCount = 0;
+      items.forEach(it => {
+        if (hasFatValue(it.fat)) {
+          knownFat += Number(it.fat);
+          knownCount++;
+        } else {
+          unknownCount++;
+        }
+      });
+      return { knownFat, knownCount, unknownCount };
+    }
+
+    function renderToday() {
+      const log = getDayLog(selectedDate);
+      const btnTrain = document.getElementById('btnTrainDay');
+      const btnRest = document.getElementById('btnRestDay');
+      if (log.dayType === 'train') {
+        btnTrain.className = 'active train';
+        btnRest.className = '';
+      } else {
+        btnTrain.className = '';
+        btnRest.className = 'active rest';
+      }
+
+      const { tdee, targetKcal, targetPro, targetFat } = getTargetForDay(log.dayType);
+      const weeklyLoss = (Number(state.settings.lossRate) * 7 / 7700).toFixed(2);
+      document.getElementById('goalSummaryText').textContent = `Giảm ~${weeklyLoss} kg/tuần • ${targetPro}g đạm • ${formatGrams(targetFat)}g béo`;
+
+      let eatenKcal = 0;
+      let eatenPro = 0;
+      log.items.forEach(it => {
+        eatenKcal += Number(it.kcal || 0);
+        eatenPro += Number(it.pro || 0);
+      });
+      const { knownFat, unknownCount } = summarizeItemsFat(log.items);
+
+      const remain = targetKcal - eatenKcal;
+      document.getElementById('targetKcalDisplay').textContent = targetKcal.toLocaleString();
+      document.getElementById('eatenKcalDisplay').textContent = Math.round(eatenKcal).toLocaleString();
+      const remainEl = document.getElementById('remainKcalDisplay');
+      remainEl.textContent = Math.round(remain).toLocaleString();
+      remainEl.style.color = remain < 0 ? 'var(--danger)' : 'var(--text)';
+
+      document.getElementById('tdeeLabel').textContent = `TDEE ${log.dayType === 'train' ? 'tập' : 'nghỉ'}: ${tdee.toLocaleString()} kcal`;
+      const kcalPct = Math.round((eatenKcal / targetKcal) * 100);
+      document.getElementById('kcalPct').textContent = `${kcalPct}%`;
+      const kcalBar = document.getElementById('kcalBar');
+      kcalBar.style.width = `${Math.min(100, kcalPct)}%`;
+      kcalBar.style.background = kcalPct > 105 ? 'var(--danger)' : (kcalPct >= 85 ? 'var(--primary)' : 'var(--accent)');
+
+      document.getElementById('eatenProDisplay').textContent = `${Math.round(eatenPro)}g`;
+      document.getElementById('targetProDisplay').textContent = `${targetPro}g`;
+      const proPct = Math.round((eatenPro / targetPro) * 100);
+      document.getElementById('proPct').textContent = `${proPct}%`;
+      document.getElementById('proBar').style.width = `${Math.min(100, proPct)}%`;
+
+      // Fat progress & over-limit warning
+      const isFatOver = knownFat > targetFat;
+      const remainFat = targetFat - knownFat;
+      const eatenFatEl = document.getElementById('eatenFatDisplay');
+      eatenFatEl.textContent = `${formatGrams(knownFat)}g`;
+      eatenFatEl.style.color = isFatOver ? 'var(--danger)' : 'var(--text)';
+
+      document.getElementById('targetFatDisplay').textContent = `${formatGrams(targetFat)}g`;
+      const remainFatEl = document.getElementById('remainFatDisplay');
+      if (isFatOver) {
+        remainFatEl.textContent = `(vượt +${formatGrams(knownFat - targetFat)}g)`;
+        remainFatEl.style.color = 'var(--danger)';
+      } else {
+        remainFatEl.textContent = `(còn ${formatGrams(remainFat)}g)`;
+        remainFatEl.style.color = 'var(--muted)';
+      }
+
+      const fatPct = targetFat > 0 ? Math.round((knownFat / targetFat) * 100) : 0;
+      const fatPctEl = document.getElementById('fatPct');
+      fatPctEl.textContent = `${fatPct}%`;
+      fatPctEl.style.color = isFatOver ? 'var(--danger)' : 'var(--fat)';
+
+      const fatBar = document.getElementById('fatBar');
+      fatBar.style.width = `${Math.min(100, fatPct)}%`;
+      fatBar.style.background = isFatOver ? 'var(--danger)' : 'var(--fat)';
+
+      const unknownHintEl = document.getElementById('fatUnknownHint');
+      if (unknownCount > 0) {
+        document.getElementById('fatUnknownCount').textContent = unknownCount;
+        unknownHintEl.style.display = 'block';
+      } else {
+        unknownHintEl.style.display = 'none';
+      }
+
+      const fatAlertEl = document.getElementById('fatOverAlert');
+      if (isFatOver) {
+        document.getElementById('fatOverAmount').textContent = `${formatGrams(knownFat)}g / ${formatGrams(targetFat)}g`;
+        fatAlertEl.classList.add('show');
+      } else {
+        fatAlertEl.classList.remove('show');
+      }
+
+      // Render meals
+      const container = document.getElementById('mealsContainer');
+      container.innerHTML = '';
+      Object.keys(MEAL_LABELS).forEach(mealKey => {
+        const mealItems = log.items.filter(i => i.meal === mealKey);
+        const mealKcal = mealItems.reduce((s, i) => s + Number(i.kcal || 0), 0);
+        const mealPro = mealItems.reduce((s, i) => s + Number(i.pro || 0), 0);
+        const mealFatInfo = summarizeItemsFat(mealItems);
+        const mealFatLabel = mealFatInfo.knownCount > 0
+          ? `${formatGrams(mealFatInfo.knownFat)}g béo${mealFatInfo.unknownCount > 0 ? ' (+?)' : ''}`
+          : (mealFatInfo.unknownCount > 0 ? 'béo: chưa xác định' : '0g béo');
+
+        const group = document.createElement('div');
+        group.className = 'card meal-group';
+        group.innerHTML = `
+          <div class="meal-header">
+            <div>
+              <span>${MEAL_LABELS[mealKey]}</span>
+              <small style="display:block;">${Math.round(mealKcal)} kcal • ${Math.round(mealPro)}g đạm • ${mealFatLabel}</small>
+            </div>
+            <button class="btn-add-mini" onclick="openAddModal('${mealKey}')">+ Thêm</button>
+          </div>
+          <div class="meal-items">
+            ${mealItems.length === 0 ? '<div class="empty-msg">Chưa có món nào trong bữa này.</div>' : mealItems.map(item => {
+              const itemHasFat = hasFatValue(item.fat);
+              return `
+              <div class="food-item" onclick="openEditModal('${item.id}')">
+                <div>
+                  <div class="food-name">
+                    ${escapeHtml(item.name)}
+                    ${item.isEstimated
+                      ? '<span class="badge-est">Ước tính chưa cân sống</span>'
+                      : '<span class="badge-raw">Đã cân chuẩn</span>'}
+                    ${!itemHasFat ? '<span class="badge-unknown">Béo: chưa xác định</span>' : ''}
+                  </div>
+                  <div class="food-meta">${item.grams}g • Chạm để sửa lại ước tính</div>
+                  ${item.note ? `<div class="food-note">📝 ${escapeHtml(item.note)}</div>` : ''}
+                </div>
+                <div class="food-right">
+                  <div class="food-kcal">${Math.round(item.kcal)} kcal</div>
+                  <div class="food-pro">${item.pro ? formatGrams(item.pro) + 'g đạm' : ''}</div>
+                  <div class="food-fat ${itemHasFat ? '' : 'unknown'}">
+                    ${itemHasFat ? formatGrams(item.fat) + 'g béo' : 'Chưa xác định béo'}
+                  </div>
+                </div>
+              </div>
+            `;
+            }).join('')}
+          </div>
+        `;
+        container.appendChild(group);
+      });
+    }
+
+    // Modal handlers
+    function populateRefSelect() {
+      const sel = document.getElementById('modalRefSelect');
+      sel.innerHTML = '<option value="">-- Nhập thủ công hoặc chọn từ bảng gốc --</option>' +
+        state.refFoods.map(r => {
+          const fatTxt = hasFatValue(r.fat100) ? ` / ${formatGrams(r.fat100)}g béo` : '';
+          return `<option value="${r.id}">${escapeHtml(r.name)} (${r.kcal100} kcal / ${r.pro100}g đạm${fatTxt} / 100g)</option>`;
+        }).join('');
+    }
+
+    function openAddModal(mealKey = 'breakfast') {
+      editingItemId = null;
+      populateRefSelect();
+      document.getElementById('modalTitle').textContent = 'Thêm món ăn mới';
+      document.getElementById('modalRefSelect').value = '';
+      document.getElementById('modalMeal').value = mealKey;
+      document.getElementById('modalGrams').value = 100;
+      document.getElementById('modalName').value = '';
+      document.getElementById('modalKcal').value = '';
+      document.getElementById('modalPro').value = '';
+      document.getElementById('modalFat').value = '';
+      document.getElementById('modalIsEstimated').checked = true;
+      document.getElementById('modalNote').value = '';
+      document.getElementById('btnDeleteFood').style.display = 'none';
+      toggleNoteBox();
+      document.getElementById('foodModal').classList.add('open');
+    }
+
+    function openEditModal(itemId) {
+      const log = getDayLog(selectedDate);
+      const item = log.items.find(i => i.id === itemId);
+      if (!item) return;
+      editingItemId = itemId;
+      populateRefSelect();
+      document.getElementById('modalTitle').textContent = 'Sửa lại ước tính món ăn';
+      document.getElementById('modalRefSelect').value = item.refId || '';
+      document.getElementById('modalMeal').value = item.meal;
+      document.getElementById('modalGrams').value = item.grams;
+      document.getElementById('modalName').value = item.name;
+      document.getElementById('modalKcal').value = item.kcal;
+      document.getElementById('modalPro').value = item.pro || '';
+      document.getElementById('modalFat').value = hasFatValue(item.fat) ? item.fat : '';
+      document.getElementById('modalIsEstimated').checked = !!item.isEstimated;
+      document.getElementById('modalNote').value = item.note || '';
+      document.getElementById('btnDeleteFood').style.display = 'block';
+      toggleNoteBox();
+      document.getElementById('foodModal').classList.add('open');
+    }
+
+    function applyRefToModal() {
+      const refId = document.getElementById('modalRefSelect').value;
+      const ref = state.refFoods.find(r => r.id === refId);
+      if (!ref) return;
+      document.getElementById('modalName').value = ref.name;
+      document.getElementById('modalIsEstimated').checked = ref.state !== 'raw';
+      toggleNoteBox();
+      recalcModalFromRef();
+    }
+
+    function recalcModalFromRef() {
+      const refId = document.getElementById('modalRefSelect').value;
+      const ref = state.refFoods.find(r => r.id === refId);
+      if (!ref) return;
+      const g = Number(document.getElementById('modalGrams').value || 0);
+      document.getElementById('modalKcal').value = Math.round((ref.kcal100 * g) / 100);
+      document.getElementById('modalPro').value = ((ref.pro100 * g) / 100).toFixed(1);
+      if (hasFatValue(ref.fat100)) {
+        document.getElementById('modalFat').value = ((Number(ref.fat100) * g) / 100).toFixed(1);
+      } else {
+        document.getElementById('modalFat').value = '';
+      }
+    }
+
+    function toggleNoteBox() {
+      const checked = document.getElementById('modalIsEstimated').checked;
+      document.getElementById('noteBox').style.display = checked ? 'block' : 'none';
+    }
+
+    function saveFoodEntry() {
+      const name = document.getElementById('modalName').value.trim();
+      const kcal = Number(document.getElementById('modalKcal').value);
+      if (!name || isNaN(kcal)) {
+        alert('Vui lòng nhập tên món và số calo ước tính.');
+        return;
+      }
+      const rawFatStr = document.getElementById('modalFat').value.trim();
+      const fatVal = rawFatStr === '' ? null : Number(rawFatStr);
+      if (fatVal !== null && Number.isNaN(fatVal)) {
+        alert('Giá trị chất béo không hợp lệ.');
+        return;
+      }
+
+      const entry = {
+        id: editingItemId || ('f_' + Date.now()),
+        refId: document.getElementById('modalRefSelect').value || '',
+        meal: document.getElementById('modalMeal').value,
+        grams: Number(document.getElementById('modalGrams').value || 100),
+        name,
+        kcal,
+        pro: Number(document.getElementById('modalPro').value || 0),
+        fat: fatVal,
+        isEstimated: document.getElementById('modalIsEstimated').checked,
+        note: document.getElementById('modalNote').value.trim()
+      };
+
+      const log = getDayLog(selectedDate);
+      if (editingItemId) {
+        const idx = log.items.findIndex(i => i.id === editingItemId);
+        if (idx >= 0) log.items[idx] = entry;
+      } else {
+        log.items.push(entry);
+      }
+      saveState();
+      closeModal();
+      renderToday();
+    }
+
+    function deleteCurrentFood() {
+      if (!editingItemId) return;
+      const log = getDayLog(selectedDate);
+      log.items = log.items.filter(i => i.id !== editingItemId);
+      saveState();
+      closeModal();
+      renderToday();
+    }
+
+    function closeModal() {
+      document.getElementById('foodModal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'foodModal') closeModal();
+    }
+
+    // Lookup Tab & Detailed Vietnamese Food Inspector
+    function selectInspectFood(refId) {
+      inspectedRefId = refId;
+      renderLookup();
+      const inspEl = document.getElementById('lookupInspector');
+      if (inspEl) inspEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setInspectorGrams(g) {
+      document.getElementById('inspGramsInput').value = g;
+      updateGramChipsActive(g);
+      renderInspectorValues();
+    }
+
+    function applyServingPreset() {
+      const ref = state.refFoods.find(r => r.id === inspectedRefId);
+      if (!ref) return;
+      const sg = hasNumValue(ref.servingG) && Number(ref.servingG) > 0 ? Number(ref.servingG) : 100;
+      setInspectorGrams(sg);
+    }
+
+    function updateGramChipsActive(g) {
+      const ref = state.refFoods.find(r => r.id === inspectedRefId);
+      const sg = ref && hasNumValue(ref.servingG) ? Number(ref.servingG) : 100;
+      document.querySelectorAll('.gram-presets .gram-chip').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.id === 'btnServingPreset') {
+          if (Number(g) === sg && ![50, 100, 150, 200].includes(Number(g))) {
+            btn.classList.add('active');
+          }
+        } else {
+          const val = parseInt(btn.textContent, 10);
+          if (val === Number(g)) btn.classList.add('active');
+        }
+      });
+    }
+
+    function renderInspectorValues() {
+      const ref = state.refFoods.find(r => r.id === inspectedRefId) || state.refFoods[0];
+      if (!ref) return;
+      const g = Math.max(0, Number(document.getElementById('inspGramsInput').value || 0));
+      updateGramChipsActive(g);
+
+      document.getElementById('inspName').textContent = ref.name;
+      const sg = hasNumValue(ref.servingG) && Number(ref.servingG) > 0 ? Number(ref.servingG) : 100;
+      const sLabel = ref.servingLabel || `1 khẩu phần (~${sg}g)`;
+      document.getElementById('inspServingNote').textContent = `Khẩu phần tham khảo: ${sLabel}`;
+      document.getElementById('btnServingPreset').textContent = `1 suất (${sg}g)`;
+
+      const badge = document.getElementById('inspStateBadge');
+      if (ref.state === 'raw') {
+        badge.className = 'badge-raw';
+        badge.textContent = 'Cân sống';
+      } else {
+        badge.className = 'badge-est';
+        badge.textContent = 'Đồ chín / Suất';
+      }
+
+      const kcal = Math.round((Number(ref.kcal100 || 0) * g) / 100);
+      const pro = (Number(ref.pro100 || 0) * g) / 100;
+      const carb = hasNumValue(ref.carb100) ? (Number(ref.carb100) * g) / 100 : null;
+      const fat = hasFatValue(ref.fat100) ? (Number(ref.fat100) * g) / 100 : null;
+      const fiber = hasNumValue(ref.fiber100) ? (Number(ref.fiber100) * g) / 100 : null;
+
+      document.getElementById('inspKcal').textContent = `${kcal}`;
+      document.getElementById('inspPro').textContent = `${formatGrams(pro)}g`;
+      document.getElementById('inspCarb').textContent = carb !== null ? `${formatGrams(carb)}g` : '—';
+      document.getElementById('inspFat').textContent = fat !== null ? `${formatGrams(fat)}g` : 'Chưa XĐ';
+      document.getElementById('inspFiber').textContent = fiber !== null ? `${formatGrams(fiber)}g` : '—';
+
+      // Macro calorie split bar
+      const pCal = pro * 4;
+      const cCal = (carb || 0) * 4;
+      const fCal = (fat || 0) * 9;
+      const totalMacroCal = pCal + cCal + fCal;
+      if (totalMacroCal > 0) {
+        document.getElementById('splitPro').style.width = `${(pCal / totalMacroCal) * 100}%`;
+        document.getElementById('splitCarb').style.width = `${(cCal / totalMacroCal) * 100}%`;
+        document.getElementById('splitFat').style.width = `${(fCal / totalMacroCal) * 100}%`;
+      } else {
+        document.getElementById('splitPro').style.width = '33%';
+        document.getElementById('splitCarb').style.width = '34%';
+        document.getElementById('splitFat').style.width = '33%';
+      }
+
+      const tipText = ref.tip || (ref.state === 'raw'
+        ? 'Cân thực phẩm lúc còn sống giúp tính calo & macro sát thực tế nhất.'
+        : 'Đồ nấu sẵn/quán ăn có thể chênh lệch 10–25% tùy lượng dầu mỡ và nước dùng.');
+      document.getElementById('inspTip').innerHTML = `💡 <strong>Mẹo dinh dưỡng & giảm mỡ:</strong> ${escapeHtml(tipText)}`;
+    }
+
+    function logInspectedFood() {
+      const ref = state.refFoods.find(r => r.id === inspectedRefId);
+      if (!ref) return;
+      const g = Math.max(1, Number(document.getElementById('inspGramsInput').value || 100));
+      const meal = document.getElementById('inspTargetMeal').value || 'lunch';
+      const kcal = Math.round((Number(ref.kcal100 || 0) * g) / 100);
+      const pro = Number(((Number(ref.pro100 || 0) * g) / 100).toFixed(1));
+      const fat = hasFatValue(ref.fat100) ? Number(((Number(ref.fat100) * g) / 100).toFixed(1)) : null;
+
+      const entry = {
+        id: 'f_' + Date.now(),
+        refId: ref.id,
+        meal,
+        grams: g,
+        name: ref.name,
+        kcal,
+        pro,
+        fat,
+        isEstimated: ref.state !== 'raw',
+        note: ref.state !== 'raw' ? `Tra cứu từ bảng chuẩn (${g}g)` : ''
+      };
+      const log = getDayLog(selectedDate);
+      log.items.push(entry);
+      saveState();
+      switchTab('today', document.querySelectorAll('.nav-btn')[0]);
+    }
+
+    function renderLookup() {
+      const q = (document.getElementById('lookupSearch').value || '').toLowerCase();
+      const cats = ['Tất cả', ...new Set(state.refFoods.map(r => r.cat || 'Khác'))];
+      document.getElementById('categoryPills').innerHTML = cats.map(c =>
+        `<button class="pill ${selectedCat === c ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
+      ).join('');
+
+      const filtered = state.refFoods.filter(r => {
+        const matchCat = selectedCat === 'Tất cả' || (r.cat || 'Khác') === selectedCat;
+        const matchQ = r.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('lookupList').innerHTML = filtered.map(r => {
+        const fatLabel = hasFatValue(r.fat100)
+          ? `<b style="color:var(--fat)">${formatGrams(r.fat100)}g béo</b>`
+          : `<span>chưa rõ béo</span>`;
+        const carbLabel = hasNumValue(r.carb100) ? ` • ${formatGrams(r.carb100)}g carb` : '';
+        const isSel = r.id === inspectedRefId;
+        return `
+        <div class="ref-item ${isSel ? 'selected' : ''}" onclick="selectInspectFood('${r.id}')">
+          <div class="ref-info">
+            <strong>${escapeHtml(r.name)}</strong>
+            <span>100g: <b style="color:var(--primary)">${r.kcal100} kcal</b> • <b style="color:var(--accent)">${r.pro100}g đạm</b>${carbLabel} • ${fatLabel}</span>
+          </div>
+          <button class="btn-add-mini" onclick="event.stopPropagation(); quickLogRef('${r.id}')">+ Ghi</button>
+        </div>
+      `;
+      }).join('') || '<div class="empty-msg">Không tìm thấy thực phẩm phù hợp.</div>';
+
+      renderInspectorValues();
+    }
+
+    function selectCat(c) {
+      selectedCat = c;
+      renderLookup();
+    }
+
+    function quickLogRef(refId) {
+      switchTab('today', document.querySelectorAll('.nav-btn')[0]);
+      openAddModal('lunch');
+      document.getElementById('modalRefSelect').value = refId;
+      applyRefToModal();
+    }
+
+    function addCustomReference() {
+      const name = document.getElementById('customRefName').value.trim();
+      const kcal100 = Number(document.getElementById('customRefKcal').value);
+      const pro100 = Number(document.getElementById('customRefPro').value || 0);
+      const rawFatStr = document.getElementById('customRefFat').value.trim();
+      const fat100 = rawFatStr === '' ? null : Number(rawFatStr);
+      const rawCarbStr = document.getElementById('customRefCarb').value.trim();
+      const carb100 = rawCarbStr === '' ? null : Number(rawCarbStr);
+      const rawFiberStr = document.getElementById('customRefFiber').value.trim();
+      const fiber100 = rawFiberStr === '' ? null : Number(rawFiberStr);
+      const servingG = Number(document.getElementById('customRefServing').value || 100);
+      const st = document.getElementById('customRefState').value;
+      const tip = document.getElementById('customRefTip').value.trim();
+      if (!name || !kcal100) {
+        alert('Vui lòng nhập tên thực phẩm và calo trên 100g.');
+        return;
+      }
+      const newId = 'rc_' + Date.now();
+      state.refFoods.unshift({
+        id: newId,
+        name,
+        kcal100,
+        pro100,
+        carb100,
+        fat100,
+        fiber100,
+        servingG: servingG > 0 ? servingG : 100,
+        servingLabel: `1 phần (~${servingG > 0 ? servingG : 100}g)`,
+        cat: 'Tự thêm',
+        state: st,
+        tip
+      });
+      inspectedRefId = newId;
+      saveState();
+      document.getElementById('customRefName').value = '';
+      document.getElementById('customRefKcal').value = '';
+      document.getElementById('customRefPro').value = '';
+      document.getElementById('customRefFat').value = '';
+      document.getElementById('customRefCarb').value = '';
+      document.getElementById('customRefFiber').value = '';
+      document.getElementById('customRefServing').value = '';
+      document.getElementById('customRefTip').value = '';
+      renderLookup();
+      alert('Đã thêm vào bảng tra cứu gốc!');
+    }
+
+    // Fat Statistics & History Tab
+    function getWeekRange(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = d.getDay();
+      const diffToMon = (day === 0 ? -6 : 1 - day);
+      const start = new Date(d);
+      start.setDate(d.getDate() + diffToMon);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      return {
+        startStr: start.toISOString().split('T')[0],
+        endStr: end.toISOString().split('T')[0]
+      };
+    }
+
+    function renderFatStats() {
+      const targetFat = getTargetForDay('train').targetFat;
+      document.getElementById('statRefDateLabel').textContent = selectedDate;
+
+      const dayLog = state.logs[selectedDate] || { items: [] };
+      const dayFat = summarizeItemsFat(dayLog.items);
+      const dayEl = document.getElementById('statFatDay');
+      dayEl.textContent = dayFat.knownCount > 0 ? `${formatGrams(dayFat.knownFat)}g` : (dayFat.unknownCount > 0 ? 'Chưa XĐ' : '0g');
+      dayEl.style.color = dayFat.knownFat > targetFat ? 'var(--danger)' : 'var(--fat)';
+      document.getElementById('statFatDaySub').textContent = `Mục tiêu ${formatGrams(targetFat)}g`;
+
+      const { startStr, endStr } = getWeekRange(selectedDate);
+      let weekFat = 0;
+      let weekDaysWithKnownFat = 0;
+      Object.keys(state.logs).forEach(d => {
+        if (d >= startStr && d <= endStr) {
+          const info = summarizeItemsFat(state.logs[d].items || []);
+          weekFat += info.knownFat;
+          if (info.knownCount > 0) weekDaysWithKnownFat++;
+        }
+      });
+      const weekAvg = weekDaysWithKnownFat > 0 ? weekFat / weekDaysWithKnownFat : 0;
+      const weekEl = document.getElementById('statFatWeek');
+      weekEl.textContent = `${formatGrams(weekFat)}g`;
+      weekEl.style.color = weekAvg > targetFat ? 'var(--danger)' : 'var(--fat)';
+      document.getElementById('statFatWeekSub').textContent = weekDaysWithKnownFat > 0
+        ? `TB ${formatGrams(weekAvg)}g/ngày (${weekDaysWithKnownFat}d)`
+        : 'Chưa có dữ liệu';
+
+      const monthPrefix = selectedDate.slice(0, 7);
+      let monthFat = 0;
+      let monthDaysWithKnownFat = 0;
+      let monthUnknownItems = 0;
+      Object.keys(state.logs).forEach(d => {
+        if (d.startsWith(monthPrefix)) {
+          const info = summarizeItemsFat(state.logs[d].items || []);
+          monthFat += info.knownFat;
+          monthUnknownItems += info.unknownCount;
+          if (info.knownCount > 0) monthDaysWithKnownFat++;
+        }
+      });
+      const monthAvg = monthDaysWithKnownFat > 0 ? monthFat / monthDaysWithKnownFat : 0;
+      const monthEl = document.getElementById('statFatMonth');
+      monthEl.textContent = `${formatGrams(monthFat)}g`;
+      monthEl.style.color = monthAvg > targetFat ? 'var(--danger)' : 'var(--fat)';
+      document.getElementById('statFatMonthSub').textContent = monthDaysWithKnownFat > 0
+        ? `TB ${formatGrams(monthAvg)}g/ngày (${monthDaysWithKnownFat}d)`
+        : 'Chưa có dữ liệu';
+
+      const noteEl = document.getElementById('fatStatUnknownNote');
+      if (monthUnknownItems > 0) {
+        noteEl.textContent = `ℹ️ Trong tháng ${monthPrefix} có ${monthUnknownItems} món chưa xác định chất béo (không tính vào tổng trên).`;
+      } else {
+        noteEl.textContent = '';
+      }
+    }
+
+    function renderHistory() {
+      renderFatStats();
+      const dates = Object.keys(state.logs).sort().reverse();
+      const list = document.getElementById('historyList');
+      if (!dates.length) {
+        list.innerHTML = '<div class="empty-msg">Chưa có dữ liệu lịch sử nào.</div>';
+        return;
+      }
+      list.innerHTML = dates.map(d => {
+        const log = state.logs[d];
+        const totalKcal = log.items.reduce((s, i) => s + Number(i.kcal || 0), 0);
+        const totalPro = log.items.reduce((s, i) => s + Number(i.pro || 0), 0);
+        const fatInfo = summarizeItemsFat(log.items);
+        const { targetKcal, targetFat } = getTargetForDay(log.dayType);
+        const diff = Math.round(totalKcal - targetKcal);
+        const isFatOver = fatInfo.knownFat > targetFat;
+
+        let fatText = '';
+        if (fatInfo.knownCount > 0) {
+          fatText = `${formatGrams(fatInfo.knownFat)}/${formatGrams(targetFat)}g béo${fatInfo.unknownCount > 0 ? ` (+${fatInfo.unknownCount} chưa XĐ)` : ''}`;
+        } else if (fatInfo.unknownCount > 0) {
+          fatText = 'Béo: chưa xác định';
+        } else {
+          fatText = `0/${formatGrams(targetFat)}g béo`;
+        }
+
+        return `
+          <div class="history-card" onclick="jumpToDate('${d}')">
+            <div>
+              <strong>${d}</strong> <span class="badge-${log.dayType === 'train' ? 'raw' : 'est'}">${log.dayType === 'train' ? 'Ngày Tập' : 'Ngày Nghỉ'}</span>
+              <div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">${log.items.length} món • ${Math.round(totalPro)}g đạm</div>
+              <div style="font-size:0.74rem; color:${isFatOver ? 'var(--danger)' : 'var(--fat)'}; margin-top:2px; font-weight:600;">${fatText}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="font-size:0.95rem;">${Math.round(totalKcal)} / ${targetKcal}</strong>
+              <div style="font-size:0.74rem; color:${diff <= 50 ? 'var(--primary)' : 'var(--danger)'};">
+                ${diff > 0 ? '+' + diff : diff} kcal
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToDate(d) {
+      selectedDate = d;
+      document.getElementById('currentDate').value = d;
+      switchTab('today', document.querySelectorAll('.nav-btn')[0]);
+    }
+
+    // Settings Tab
+    function syncSettingsUI() {
+      const s = state.settings;
+      document.getElementById('setWeight').value = s.weight;
+      document.getElementById('setHeight').value = s.height;
+      document.getElementById('setAge').value = s.age;
+      document.getElementById('setGender').value = s.gender;
+      document.getElementById('setTdeeTrain').value = s.tdeeTrain;
+      document.getElementById('setTdeeRest').value = s.tdeeRest;
+      document.getElementById('setLossRate').value = s.lossRate;
+      document.getElementById('setProPerKg').value = s.proPerKg;
+      document.getElementById('setTargetFat').value = hasFatValue(s.targetFat) ? s.targetFat : 70;
+    }
+
+    function autoEstimateTdee() {
+      const w = Number(document.getElementById('setWeight').value || 91);
+      const h = Number(document.getElementById('setHeight').value || 175);
+      const a = Number(document.getElementById('setAge').value || 23);
+      const g = document.getElementById('setGender').value;
+      const bmr = g === 'male' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161);
+      document.getElementById('setTdeeRest').value = Math.round(bmr * 1.25);
+      document.getElementById('setTdeeTrain').value = Math.round(bmr * 1.48);
+    }
+
+    function saveSettings() {
+      const rawTargetFat = Number(document.getElementById('setTargetFat').value);
+      state.settings = {
+        weight: Number(document.getElementById('setWeight').value || 91),
+        height: Number(document.getElementById('setHeight').value || 175),
+        age: Number(document.getElementById('setAge').value || 23),
+        gender: document.getElementById('setGender').value,
+        tdeeTrain: Number(document.getElementById('setTdeeTrain').value || 2750),
+        tdeeRest: Number(document.getElementById('setTdeeRest').value || 2350),
+        lossRate: Number(document.getElementById('setLossRate').value || 500),
+        proPerKg: Number(document.getElementById('setProPerKg').value || 2.0),
+        targetFat: (!Number.isNaN(rawTargetFat) && rawTargetFat > 0) ? rawTargetFat : 70
+      };
+      saveState();
+      renderToday();
+      alert('Đã cập nhật cấu hình TDEE và mục tiêu!');
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+      if (tabName === 'today') renderToday();
+      if (tabName === 'lookup') renderLookup();
+      if (tabName === 'history') renderHistory();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nhip-calo-backup-${selectedDate}.json`;
+      a.click();
+    }
+
+    function importDataPrompt() {
+      const raw = prompt('Dán chuỗi JSON sao lưu vào đây:');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.settings && parsed.logs) {
+          state = parsed;
+          if (!hasFatValue(state.settings.targetFat)) state.settings.targetFat = 70;
+          saveState();
+          syncSettingsUI();
+          renderToday();
+          alert('Đã khôi phục dữ liệu thành công!');
+        }
+      } catch (e) {
+        alert('Dữ liệu JSON không hợp lệ.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    loadState();
+    renderToday();
+    renderLookup();
+  </script>
+</body>
+</html>
