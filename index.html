@@ -435,4 +435,1703 @@
   }
 
   .tag-est {
-    font-size:
+    font-size: 0.68rem;
+    background: var(--warning-light);
+    color: var(--warning);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .food-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .food-note {
+    font-size: 0.74rem;
+    color: var(--primary);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .food-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-sm.del {
+    color: var(--danger);
+    border-color: rgba(239, 68, 68, 0.3);
+    background: var(--danger-light);
+  }
+
+  .empty-meal {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 10px 0;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Quick History Chips & Cards */
+  .search-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    font-family: inherit;
+  }
+
+  .history-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+  }
+
+  .history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .history-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .history-macros {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .history-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+    align-items: center;
+  }
+
+  .mult-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mult-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .mult-btn.success {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+
+  /* Floating Calculator Button */
+  .fab-calc {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 13px 18px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.42);
+    cursor: pointer;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .fab-calc:active {
+    transform: scale(0.95);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 10px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  @media (min-width: 600px) {
+    .modal-backdrop {
+      align-items: center;
+    }
+  }
+
+  .modal-box {
+    background: var(--surface);
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  .close-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+
+  /* Form Elements */
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .mini-calc-trigger {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 11px;
+    padding: 0 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--warning-light);
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--warning);
+  }
+
+  .btn-block {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-purple {
+    background: var(--purple);
+    color: #fff;
+  }
+
+  /* AI Auto Estimator Box */
+  .ai-box {
+    background: var(--purple-light);
+    border: 1px solid rgba(124, 58, 237, 0.28);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .ai-box-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--purple);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Calculator UI */
+  .calc-display-wrap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    text-align: right;
+  }
+
+  .calc-expr {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    min-height: 18px;
+    word-break: break-all;
+  }
+
+  .calc-result {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  .calc-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .preset-btn {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    padding: 7px 6px;
+    border-radius: 9px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .calc-key {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 0;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .calc-key:active {
+    background: var(--border);
+  }
+
+  .calc-key.op {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: transparent;
+  }
+
+  .calc-key.eq {
+    background: var(--primary);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .calc-key.clr {
+    background: var(--danger-light);
+    color: var(--danger);
+    border-color: transparent;
+  }
+
+  .calc-insert-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  /* Reference Table */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .ref-table th, .ref-table td {
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .ref-table th {
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .notice-box {
+    background: var(--warning-light);
+    border-left: 4px solid var(--warning);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    z-index: 200;
+    transition: transform 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">Đã lưu thành công!</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="container" style="padding:0;">
+    <div class="header-top">
+      <div class="app-title">
+        <span>FitTrack InBody</span>
+        <span class="badge-inbody">Nam 23t • 173cm</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn-header" onclick="openCalcModal(null)" title="Mở Máy Tính">🧮 Tính</button>
+        <button class="icon-btn-header" onclick="openBackupModal()" title="Sao lưu dữ liệu">💾 Lưu</button>
+      </div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-nav-btn" onclick="changeDate(-1)">◀</button>
+      <div class="date-input-wrap">
+        <input type="date" id="currentDate" class="date-input" onchange="onDateChange()">
+      </div>
+      <button class="date-nav-btn" onclick="changeDate(1)">▶</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- PHASE & DAY TYPE SETTINGS -->
+  <section class="card">
+    <div class="card-title">
+      <span>🎯 Lộ trình & Chế độ hôm nay</span>
+      <span id="targetGoalLabel" style="font-size:0.78rem; color:var(--primary);">Mục tiêu: 90.5 → 69.1 kg</span>
+    </div>
+
+    <!-- 2 Phases Switch -->
+    <div class="pill-group">
+      <button id="btnPhase1" class="pill-btn active" onclick="setPhase(1)">🔥 GĐ 1: Giảm mỡ (-21.4kg)</button>
+      <button id="btnPhase2" class="pill-btn" onclick="setPhase(2)">💪 GĐ 2: Tăng cơ bắp</button>
+    </div>
+
+    <!-- Train vs Rest Switch -->
+    <div class="pill-group">
+      <button id="btnDayTrain" class="pill-btn active-train" onclick="setDayType('train')">🏋️ Ngày Tập Luyện (TDEE ~2450)</button>
+      <button id="btnDayRest" class="pill-btn" onclick="setDayType('rest')">🛋️ Ngày Nghỉ Ngơi (TDEE ~2100)</button>
+    </div>
+
+    <!-- Deficit / Surplus Slider -->
+    <div id="phase1Controls" class="slider-box">
+      <div class="slider-header">
+        <span>Mức thâm hụt Calo/ngày:</span>
+        <span id="deficitLabel" style="color:var(--primary); font-weight:800;">-500 kcal (~0.45 kg/tuần)</span>
+      </div>
+      <input type="range" id="deficitSlider" min="300" max="750" step="50" value="500" oninput="updateDeficit(this.value)">
+      <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+        <span>Chậm (0.3kg/tuần)</span>
+        <span>Chuẩn (0.5kg/tuần)</span>
+        <span>Nhanh (0.7kg/tuần)</span>
+      </div>
+    </div>
+
+    <div id="phase2Controls" class="slider-box" style="display:none;">
+      <div class="slider-header">
+        <span>Chế độ Tăng cơ sạch (Lean Bulk):</span>
+        <span style="color:var(--success); font-weight:800;">+250 kcal/ngày</span>
+      </div>
+      <div style="font-size:0.76rem; color:var(--text-muted);">
+        Ưu tiên duy trì mức đạm 135g–145g/ngày và tăng tạ tiến tiến sau khi hoàn thành mốc 69.1 kg.
+      </div>
+    </div>
+
+    <!-- InBody Snapshot -->
+    <div class="inbody-mini-grid">
+      <div class="inbody-stat">
+        <div class="inbody-stat-val">1639</div>
+        <div class="inbody-stat-lbl">BMR (kcal)</div>
+      </div>
+      <div class="inbody-stat">
+        <div class="inbody-stat-val">90.5 kg</div>
+        <div class="inbody-stat-lbl">Cân nặng</div>
+      </div>
+      <div class="inbody-stat">
+        <div class="inbody-stat-val">35.1%</div>
+        <div class="inbody-stat-lbl">Mỡ (31.8kg)</div>
+      </div>
+      <div class="inbody-stat">
+        <div class="inbody-stat-val">33.1 kg</div>
+        <div class="inbody-stat-lbl">Cơ SMM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAILY MACRO SUMMARY -->
+  <section class="card">
+    <div class="macro-grid">
+      <!-- Calories -->
+      <div class="macro-card">
+        <div class="macro-top">
+          <span class="macro-name">CALO NẠP VÀO</span>
+          <span id="calRemainingBadge" style="font-size:0.72rem; font-weight:700; color:var(--success);">Còn 1950</span>
+        </div>
+        <div class="macro-val">
+          <span id="totalCal">0</span> <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">/ <span id="targetCal">1950</span></span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;">
+          <div id="calProgress" class="progress-fill" style="width:0%; background:var(--primary);"></div>
+        </div>
+        <div class="macro-sub" id="tdeeInfo">TDEE: 2450 • Thâm hụt: -500</div>
+      </div>
+
+      <!-- Protein -->
+      <div class="macro-card">
+        <div class="macro-top">
+          <span class="macro-name">PROTEIN GIỮ CƠ</span>
+          <span id="proStatusBadge" style="font-size:0.72rem; font-weight:700; color:var(--warning);">Cần 130g</span>
+        </div>
+        <div class="macro-val">
+          <span id="totalPro">0</span>g <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">/ <span id="targetPro">130</span>g</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;">
+          <div id="proProgress" class="progress-fill" style="width:0%; background:var(--success);"></div>
+        </div>
+        <div class="macro-sub">~1.44g/kg • Bảo vệ 33.1kg cơ</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION TABS -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('diary', this)">📅 Nhật ký bữa ăn</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">⚡ Món đã từng ăn</button>
+    <button class="tab-btn" onclick="switchTab('reference', this)">📖 Bảng tra cứu</button>
+  </div>
+
+  <!-- TAB 1: DAILY DIARY -->
+  <div id="tab-diary" class="tab-panel active">
+    <div id="mealsContainer"></div>
+  </div>
+
+  <!-- TAB 2: SAVED HISTORY / FREQUENT FOODS -->
+  <div id="tab-history" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ Kho Món Đã Từng Ăn (Ghi nhanh 1 chạm)</span>
+        <span id="historyCount" style="font-size:0.78rem; color:var(--text-muted);">0 món</span>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+        Mọi món bạn từng nhập đều tự lưu tại đây. Chọn tỷ lệ (0.5x, 1x, 1.5x hoặc nhập gram mới) để thêm ngay vào nhật ký hôm nay.
+      </p>
+      <input type="text" id="historySearch" class="search-input" placeholder="🔍 Tìm món quen (vd: cá trắm, bánh khúc, trứng kho...)" oninput="renderHistoryList()">
+      <div id="historyListContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RAW VS COOKED REFERENCE TABLE -->
+  <div id="tab-reference" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📖 Bảng Tra Cứu Calo Sống vs Chín (100g)</span>
+        <button class="btn-add-meal" onclick="openRefModal()">+ Thêm món chuẩn</button>
+      </div>
+      <div class="notice-box">
+        ⚠️ <strong>Lưu ý thực tế:</strong> Thịt/cá khi nấu chín mất nước nên mật độ calo/100g tăng ~25–35%; ngược lại gạo/yến mạch nở nước nên giảm calo/100g. Các số liệu món chế biến sẵn là <strong>ước tính tương đối</strong> nếu chưa cân nguyên liệu sống.
+      </div>
+      <input type="text" id="refSearch" class="search-input" placeholder="🔍 Tìm thực phẩm trong bảng tra cứu..." oninput="renderRefTable()">
+      <div style="overflow-x:auto;">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Thực phẩm (100g)</th>
+              <th>Calo</th>
+              <th>Đạm</th>
+              <th>Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FLOATING CALCULATOR BUTTON -->
+<button class="fab-calc" onclick="openCalcModal(null)">
+  <span>🧮 Máy tính</span>
+</button>
+
+<!-- MODAL: ADD / EDIT FOOD -->
+<div id="foodModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="foodModalTitle">Thêm món ăn</div>
+      <button class="close-btn" onclick="closeModal('foodModal')">✕</button>
+    </div>
+
+    <!-- Quick Pick from History inside Modal -->
+    <div class="form-group">
+      <label class="form-label">
+        <span>⚡ Chọn nhanh từ món đã từng ăn:</span>
+        <span style="font-size:0.72rem; color:var(--primary); cursor:pointer;" onclick="toggleModalHistory()">Ẩn/Hiện danh sách</span>
+      </label>
+      <select id="modalHistorySelect" class="form-control" onchange="applyHistoryToForm(this.value)">
+        <option value="">-- Chọn món quen để điền tự động --</option>
+      </select>
+    </div>
+
+    <!-- Smart AI Estimator Box -->
+    <div class="ai-box">
+      <div class="ai-box-title">✨ Tự động tính Calo & Protein thông minh</div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="aiPromptInput" class="form-control" style="background:var(--surface);" placeholder="Vd: 180g trứng kho nấm, 1 bát cơm, 200g ức gà...">
+        <button type="button" class="btn-add-meal" style="background:var(--purple); white-space:nowrap;" onclick="runSmartEstimator()">Tính ngay</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; font-size:0.76rem;">
+        <span>Chế biến:</span>
+        <select id="aiCookingStyle" class="form-control" style="padding:6px 8px; font-size:0.78rem; background:var(--surface);">
+          <option value="1.0">Luộc / Hấp / Nướng không dầu</option>
+          <option value="1.18">Xào ít dầu / Áp chảo (+18%)</option>
+          <option value="1.35">Kho thịt / Rim sốt (+35%)</option>
+          <option value="1.55">Chiên / Rán ngập dầu (+55%)</option>
+        </select>
+      </div>
+    </div>
+
+    <form id="foodForm" onsubmit="saveFoodItem(event)">
+      <input type="hidden" id="editFoodId">
+      <input type="hidden" id="foodMealType">
+
+      <div class="form-group">
+        <label class="form-label">Bữa ăn</label>
+        <select id="mealSelect" class="form-control">
+          <option value="breakfast">🌅 Bữa Sáng</option>
+          <option value="lunch">☀️ Bữa Trưa</option>
+          <option value="dinner">🌙 Bữa Tối</option>
+          <option value="snack">🍎 Bữa Phụ</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tên món ăn *</label>
+        <input type="text" id="foodName" class="form-control" required placeholder="Nhập tên món ăn...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          <span>Khối lượng / Khẩu phần</span>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Bấm 🧮 để tính tỷ lệ</span>
+        </label>
+        <div class="input-row">
+          <input type="text" id="foodWeight" class="form-control" placeholder="Vd: 180g, 1 bát, 2 miếng...">
+          <button type="button" class="mini-calc-trigger" onclick="openCalcModal('foodWeight')">🧮 Tính</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Calo (kcal) *</label>
+          <div class="input-row">
+            <input type="number" step="0.1" id="foodCal" class="form-control" required placeholder="0">
+            <button type="button" class="mini-calc-trigger" onclick="openCalcModal('foodCal')">🧮</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Protein (g)</span>
+            <span style="font-size:0.7rem; font-weight:500; color:var(--text-muted);">(tùy chọn)</span>
+          </label>
+          <div class="input-row">
+            <input type="number" step="0.1" id="foodPro" class="form-control" placeholder="Để trống nếu chưa rõ">
+            <button type="button" class="mini-calc-trigger" onclick="openCalcModal('foodPro')">🧮</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ghi chú (tùy chọn)</label>
+        <input type="text" id="foodNote" class="form-control" placeholder="Vd: Đã bỏ da, gạt nước sốt...">
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" id="foodIsEstimated">
+          <span>Chưa cân chính xác (Ước lượng tương đối)</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-block btn-primary">💾 Lưu vào nhật ký & Kho món quen</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: INTEGRATED CALCULATOR -->
+<div id="calcModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title">🧮 Máy tính tỷ lệ & Calo</div>
+      <button class="close-btn" onclick="closeModal('calcModal')">✕</button>
+    </div>
+
+    <div class="calc-display-wrap">
+      <div class="calc-expr" id="calcExpr">0</div>
+      <div class="calc-result" id="calcResult">0</div>
+    </div>
+
+    <!-- Quick Diet Ratio Helpers -->
+    <div class="calc-presets">
+      <button class="preset-btn" onclick="calcInsertSnippet('*0.7')">Thịt sống→chín (×0.7)</button>
+      <button class="preset-btn" onclick="calcInsertSnippet('*1.35')">Chín→Sống (×1.35)</button>
+      <button class="preset-btn" onclick="calcInsertSnippet('*9')">Gram mỡ→kcal (×9)</button>
+    </div>
+
+    <div class="calc-grid">
+      <button class="calc-key clr" onclick="calcClear()">C</button>
+      <button class="calc-key op" onclick="calcBackspace()">⌫</button>
+      <button class="calc-key op" onclick="calcAppend('(')">(</button>
+      <button class="calc-key op" onclick="calcAppend(')')">)</button>
+
+      <button class="calc-key" onclick="calcAppend('7')">7</button>
+      <button class="calc-key" onclick="calcAppend('8')">8</button>
+      <button class="calc-key" onclick="calcAppend('9')">9</button>
+      <button class="calc-key op" onclick="calcAppend('/')">÷</button>
+
+      <button class="calc-key" onclick="calcAppend('4')">4</button>
+      <button class="calc-key" onclick="calcAppend('5')">5</button>
+      <button class="calc-key" onclick="calcAppend('6')">6</button>
+      <button class="calc-key op" onclick="calcAppend('*')">×</button>
+
+      <button class="calc-key" onclick="calcAppend('1')">1</button>
+      <button class="calc-key" onclick="calcAppend('2')">2</button>
+      <button class="calc-key" onclick="calcAppend('3')">3</button>
+      <button class="calc-key op" onclick="calcAppend('-')">−</button>
+
+      <button class="calc-key" onclick="calcAppend('0')">0</button>
+      <button class="calc-key" onclick="calcAppend('.')">.</button>
+      <button class="calc-key eq" onclick="calcEval()">=</button>
+      <button class="calc-key op" onclick="calcAppend('+')">+</button>
+    </div>
+
+    <!-- Direct Insert Buttons -->
+    <div id="calcTargetNotice" style="font-size:0.75rem; color:var(--text-muted); margin-top:10px; text-align:center;">
+      Chèn nhanh kết quả vào ô nhập liệu:
+    </div>
+    <div class="calc-insert-bar">
+      <button class="preset-btn" style="padding:9px 4px;" onclick="insertCalcToField('foodWeight', 'g')">→ Khối lượng (g)</button>
+      <button class="preset-btn" style="padding:9px 4px; background:var(--success-light); color:var(--success);" onclick="insertCalcToField('foodCal', '')">→ Ô Calo</button>
+      <button class="preset-btn" style="padding:9px 4px; background:var(--purple-light); color:var(--purple);" onclick="insertCalcToField('foodPro', '')">→ Ô Protein</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD REFERENCE FOOD -->
+<div id="refModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <div class="modal-title">📖 Thêm vào Bảng Tra Cứu (100g)</div>
+      <button class="close-btn" onclick="closeModal('refModal')">✕</button>
+    </div>
+    <form onsubmit="saveRefItem(event)">
+      <div class="form-group">
+        <label class="form-label">Tên thực phẩm (tính trên 100g) *</label>
+        <input type="text" id="refName" class="form-control" required placeholder="Vd: Ức gà luộc (100g)">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Calo / 100g *</label>
+          <input type="number" step="0.1" id="refCal" class="form-control" required placeholder="165">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Protein / 100g *</label>
+          <input type="number" step="0.1" id="refPro" class="form-control" required placeholder="31">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Trạng thái (Sống / Chín)</label>
+        <input type="text" id="refNote" class="form-control" placeholder="Vd: Đã luộc chín, bỏ da">
+      </div>
+      <button type="submit" class="btn-block btn-primary">Lưu vào Bảng Tra Cứu</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: BACKUP & RESTORE -->
+<div id="backupModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <div class="modal-title">💾 Sao lưu & Khôi phục dữ liệu</div>
+      <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+      Dữ liệu được lưu trực tiếp trên trình duyệt máy bạn. Hãy sao lưu định kỳ để không bao giờ mất nhật ký khi cập nhật GitHub Pages hoặc đổi máy.
+    </p>
+    <button class="btn-block btn-primary" onclick="exportJSON()">⬇️ Tải file sao lưu (.json)</button>
+    <button class="btn-block btn-purple" style="margin-top:8px;" onclick="copyJSONToClipboard()">📋 Sao chép mã dữ liệu vào bộ nhớ tạm</button>
+
+    <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+      <label class="form-label">Khôi phục từ file hoặc dán mã JSON:</label>
+      <input type="file" id="importFileInput" accept=".json" class="form-control" style="margin-bottom:8px;" onchange="importJSONFile(event)">
+      <textarea id="importTextArea" class="form-control" rows="3" placeholder="Hoặc dán chuỗi JSON sao lưu vào đây..."></textarea>
+      <button class="btn-block" style="background:var(--success); color:#fff;" onclick="importJSONText()">⬆️ Khôi phục dữ liệu ngay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ================= INITIAL DATA & STATE ================= */
+  const STORAGE_KEY = 'fittrack_inbody_v2_data';
+
+  const DEFAULT_HISTORY = [
+    { id: 'h1', name: 'Măng xào mực', weight: '40g', grams: 40, cal: 45, pro: 2, note: 'Ước lượng cả dầu xào', isEstimated: true },
+    { id: 'h2', name: 'Đuôi cá trắm hấp/luộc (cả xương)', weight: '280g', grams: 280, cal: 215, pro: 35, note: 'Cân tươi cả xương (~190g thịt)', isEstimated: false },
+    { id: 'h3', name: 'Đuôi cá trắm hấp/luộc (cả xương)', weight: '300g', grams: 300, cal: 230, pro: 38, note: 'Cân tươi cả xương (~200g thịt)', isEstimated: false },
+    { id: 'h4', name: 'Canh cà rốt thịt nạc thăn', weight: '100g', grams: 100, cal: 120, pro: 15, note: 'Canh trong không váng dầu', isEstimated: false },
+    { id: 'h5', name: 'Sinh tố chuối yến mạch (xay nước)', weight: '1 ly (25g yến mạch + 1 chuối)', grams: 145, cal: 200, pro: 4.5, note: 'Xay với nước lọc/đá', isEstimated: false },
+    { id: 'h6', name: 'Bánh khúc (nhân đậu thịt)', weight: '1 chiếc (~140g)', grams: 140, cal: 310, pro: 7, note: 'Vỏ nếp + đậu xanh thịt mỡ', isEstimated: true },
+    { id: 'h7', name: 'Giò me (Giò bê)', weight: '1 miếng (~75g)', grams: 75, cal: 125, pro: 17, note: 'Giàu đạm, ít béo hơn giò thủ', isEstimated: true },
+    { id: 'h8', name: 'Thịt gà trắng luộc bỏ da', weight: '3 miếng (~90g)', grams: 90, cal: 150, pro: 26, note: 'Phần ức/lườn nạc bỏ da', isEstimated: false },
+    { id: 'h9', name: 'Nem rán (Chả giò)', weight: '1 chiếc (~50g)', grams: 50, cal: 150, pro: 5, note: 'Chiên ngập dầu', isEstimated: true },
+    { id: 'h10', name: 'Cá tầm hấp/lẩu', weight: '2 miếng (~80g)', grams: 80, cal: 130, pro: 16, note: 'Thịt cá tầm nạc', isEstimated: true },
+    { id: 'h11', name: 'Nầm bò nướng', weight: '3 miếng (~50g)', grams: 50, cal: 140, pro: 5.5, note: 'Nướng thơm, hàm lượng béo cao', isEstimated: true },
+    { id: 'h12', name: 'Rau súp lơ luộc', weight: '1.5 bát (~200g)', grams: 200, cal: 50, pro: 3.5, note: 'Luộc không dầu mỡ', isEstimated: false },
+    { id: 'h13', name: 'Trứng cút kho nấm thịt', weight: '220g', grams: 220, cal: 300, pro: 17, note: '7-8 trứng cút + nấm + thịt + sốt', isEstimated: true },
+    { id: 'h14', name: 'Trứng cút kho nấm thịt (gạt sốt)', weight: '180g', grams: 180, cal: 220, pro: 14, note: 'Đã gạt bỏ bớt nước sốt mỡ', isEstimated: true },
+    { id: 'h15', name: 'Chả lụa / Chả chiên', weight: '80g', grams: 80, cal: 200, pro: 14, note: '4 miếng giò lụa truyền thống', isEstimated: true },
+    { id: 'h16', name: 'Đậu cô ve luộc', weight: '120g', grams: 120, cal: 38, pro: 2.2, note: 'Luộc chín không dầu', isEstimated: false },
+    { id: 'h17', name: 'Cháo chim bồ câu', weight: '180g', grams: 180, cal: 145, pro: 9, note: '1 bát con cháo loãng vừa', isEstimated: true },
+    { id: 'h18', name: 'Cơm trắng nấu chín', weight: '1 bát vừa (~150g)', grams: 150, cal: 195, pro: 4, note: 'Cơm tẻ trắng', isEstimated: false },
+    { id: 'h19', name: 'Trứng gà luộc nguyên quả', weight: '1 quả (~50g)', grams: 50, cal: 72, pro: 6.3, note: 'Trứng gà ta/công nghiệp cỡ vừa', isEstimated: false }
+  ];
+
+  const DEFAULT_REF = [
+    { name: 'Ức gà phi lê (Sống)', cal: 115, pro: 22.5, note: 'Sống, bỏ da' },
+    { name: 'Ức gà luộc/áp chảo (Chín)', cal: 165, pro: 31.0, note: 'Chín mất nước' },
+    { name: 'Thịt nạc thăn lợn (Sống)', cal: 143, pro: 21.0, note: 'Sống, lọc sạch mỡ' },
+    { name: 'Thịt nạc thăn lợn luộc (Chín)', cal: 185, pro: 27.0, note: 'Chín' },
+    { name: 'Cá trắm (Thịt nạc sống)', cal: 112, pro: 18.5, note: 'Không tính xương/vảy' },
+    { name: 'Thịt bò thăn nội (Sống)', cal: 135, pro: 21.5, note: 'Sống, nạc' },
+    { name: 'Gạo tẻ trắng (Khô sống)', cal: 350, pro: 7.0, note: 'Chưa nấu' },
+    { name: 'Cơm trắng (Nấu chín)', cal: 130, pro: 2.7, note: 'Đã ngậm nước' },
+    { name: 'Yến mạch cán dẹt (Khô)', cal: 380, pro: 13.0, note: 'Khô nguyên chất' },
+    { name: 'Khoai lang luộc (Chín)', cal: 86, pro: 1.6, note: 'Bỏ vỏ' },
+    { name: 'Chuối tiêu chín (Bỏ vỏ)', cal: 92, pro: 1.1, note: 'Ăn tươi' },
+    { name: 'Rau xanh các loại luộc', cal: 25, pro: 1.8, note: 'Súp lơ, cải, đậu que' },
+    { name: 'Dầu ăn / Mỡ lợn', cal: 884, pro: 0.0, note: '1 thìa canh ~10g = 88 kcal' }
+  ];
+
+  let appState = {
+    phase: 1, // 1: Fat loss, 2: Muscle gain
+    deficit: 500, // kcal deficit in phase 1
+    dayTypes: {}, // { 'YYYY-MM-DD': 'train' | 'rest' }
+    logs: {}, // { 'YYYY-MM-DD': [ { id, meal, name, weight, cal, pro, note, isEstimated } ] }
+    history: [...DEFAULT_HISTORY],
+    refTable: [...DEFAULT_REF]
+  };
+
+  let activeCalcTargetField = null;
+
+  /* ================= STORAGE & INIT ================= */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        appState = {
+          ...appState,
+          ...parsed,
+          history: parsed.history && parsed.history.length ? parsed.history : [...DEFAULT_HISTORY],
+          refTable: parsed.refTable && parsed.refTable.length ? parsed.refTable : [...DEFAULT_REF]
+        };
+      }
+    } catch (e) {
+      console.error('Lỗi đọc dữ liệu:', e);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      showToast('⚠️ Bộ nhớ trình duyệt đầy, hãy sao lưu JSON!');
+    }
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    const offset = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - offset * 60 * 1000);
+    return local.toISOString().split('T')[0];
+  }
+
+  function initApp() {
+    loadState();
+    const dateInput = document.getElementById('currentDate');
+    dateInput.value = getTodayStr();
+    renderAll();
+  }
+
+  /* ================= DATE & TARGET CALCULATIONS ================= */
+  function getSelectedDate() {
+    return document.getElementById('currentDate').value || getTodayStr();
+  }
+
+  function changeDate(delta) {
+    const dateInput = document.getElementById('currentDate');
+    const cur = new Date(dateInput.value + 'T00:00:00');
+    cur.setDate(cur.getDate() + delta);
+    const y = cur.getFullYear();
+    const m = String(cur.getMonth() + 1).padStart(2, '0');
+    const d = String(cur.getDate()).padStart(2, '0');
+    dateInput.value = `${y}-${m}-${d}`;
+    renderAll();
+  }
+
+  function onDateChange() {
+    renderAll();
+  }
+
+  function getDayType(dateStr) {
+    return appState.dayTypes[dateStr] || 'train';
+  }
+
+  function setPhase(phaseNum) {
+    appState.phase = phaseNum;
+    saveState();
+    renderAll();
+  }
+
+  function setDayType(type) {
+    const d = getSelectedDate();
+    appState.dayTypes[d] = type;
+    saveState();
+    renderAll();
+  }
+
+  function updateDeficit(val) {
+    appState.deficit = parseInt(val, 10);
+    saveState();
+    renderSummaryAndControls();
+  }
+
+  function getDailyTargets(dateStr) {
+    const dayType = getDayType(dateStr);
+    const tdee = dayType === 'train' ? 2450 : 2100;
+    if (appState.phase === 1) {
+      const targetCal = Math.max(1450, tdee - appState.deficit);
+      return { tdee, targetCal, targetPro: 130 };
+    } else {
+      const targetCal = tdee + 250;
+      return { tdee, targetCal, targetPro: 140 };
+    }
+  }
+
+  function hasValidPro(pro) {
+    return pro !== null && pro !== undefined && pro !== '' && !isNaN(Number(pro));
+  }
+
+  /* ================= RENDER UI ================= */
+  function renderAll() {
+    renderSummaryAndControls();
+    renderMeals();
+    renderHistoryList();
+    renderRefTable();
+  }
+
+  function renderSummaryAndControls() {
+    const dateStr = getSelectedDate();
+    const dayType = getDayType(dateStr);
+    const { tdee, targetCal, targetPro } = getDailyTargets(dateStr);
+
+    // Phase buttons
+    document.getElementById('btnPhase1').className = 'pill-btn' + (appState.phase === 1 ? ' active' : '');
+    document.getElementById('btnPhase2').className = 'pill-btn' + (appState.phase === 2 ? ' active' : '');
+    document.getElementById('phase1Controls').style.display = appState.phase === 1 ? 'block' : 'none';
+    document.getElementById('phase2Controls').style.display = appState.phase === 2 ? 'block' : 'none';
+    document.getElementById('targetGoalLabel').textContent = appState.phase === 1
+      ? 'Mục tiêu: 90.5 → 69.1 kg'
+      : 'GĐ 2: Tăng cơ bắp bền vững';
+
+    // Deficit label
+    const weeklyLoss = ((appState.deficit * 7) / 7700).toFixed(2);
+    document.getElementById('deficitSlider').value = appState.deficit;
+    document.getElementById('deficitLabel').textContent = `-${appState.deficit} kcal (~${weeklyLoss} kg/tuần)`;
+
+    // Train/Rest buttons
+    document.getElementById('btnDayTrain').className = 'pill-btn' + (dayType === 'train' ? ' active-train' : '');
+    document.getElementById('btnDayRest').className = 'pill-btn' + (dayType === 'rest' ? ' active-rest' : '');
+
+    // Calculate consumed
+    const items = appState.logs[dateStr] || [];
+    const totalCal = Math.round(items.reduce((sum, item) => sum + (Number(item.cal) || 0), 0));
+    const totalPro = Math.round(items.reduce((sum, item) => sum + (hasValidPro(item.pro) ? Number(item.pro) : 0), 0) * 10) / 10;
+
+    document.getElementById('totalCal').textContent = totalCal;
+    document.getElementById('targetCal').textContent = targetCal;
+    document.getElementById('totalPro').textContent = totalPro;
+    document.getElementById('targetPro').textContent = targetPro;
+
+    const calPct = Math.min(100, Math.round((totalCal / targetCal) * 100));
+    const calBar = document.getElementById('calProgress');
+    calBar.style.width = calPct + '%';
+    const remCal = targetCal - totalCal;
+    const calBadge = document.getElementById('calRemainingBadge');
+
+    if (remCal >= 0) {
+      calBar.style.background = 'var(--primary)';
+      calBadge.style.color = 'var(--success)';
+      calBadge.textContent = `Còn ${remCal} kcal`;
+    } else {
+      calBar.style.background = 'var(--danger)';
+      calBadge.style.color = 'var(--danger)';
+      calBadge.textContent = `Vượt ${Math.abs(remCal)} kcal`;
+    }
+
+    document.getElementById('tdeeInfo').textContent = appState.phase === 1
+      ? `TDEE: ${tdee} • Thâm hụt: -${appState.deficit}`
+      : `TDEE: ${tdee} • Thặng dư: +250`;
+
+    const proPct = Math.min(100, Math.round((totalPro / targetPro) * 100));
+    const proBar = document.getElementById('proProgress');
+    proBar.style.width = proPct + '%';
+    const remPro = Math.max(0, Math.round((targetPro - totalPro) * 10) / 10);
+    const proBadge = document.getElementById('proStatusBadge');
+    if (totalPro >= targetPro) {
+      proBadge.style.color = 'var(--success)';
+      proBadge.textContent = 'Đạt chuẩn đạm!';
+    } else {
+      proBadge.style.color = 'var(--warning)';
+      proBadge.textContent = `Thiếu ${remPro}g`;
+    }
+  }
+
+  function renderMeals() {
+    const dateStr = getSelectedDate();
+    const items = appState.logs[dateStr] || [];
+    const meals = [
+      { key: 'breakfast', label: '🌅 Bữa Sáng' },
+      { key: 'lunch', label: '☀️ Bữa Trưa' },
+      { key: 'dinner', label: '🌙 Bữa Tối' },
+      { key: 'snack', label: '🍎 Bữa Phụ' }
+    ];
+
+    const container = document.getElementById('mealsContainer');
+    container.innerHTML = '';
+
+    meals.forEach(meal => {
+      const mealItems = items.filter(i => i.meal === meal.key);
+      const mCal = Math.round(mealItems.reduce((s, i) => s + Number(i.cal), 0));
+      const mPro = Math.round(mealItems.reduce((s, i) => s + (hasValidPro(i.pro) ? Number(i.pro) : 0), 0) * 10) / 10;
+
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      let listHtml = '';
+      if (mealItems.length === 0) {
+        listHtml = `<div class="empty-meal">Chưa có món nào trong ${meal.label.toLowerCase()}</div>`;
+      } else {
+        listHtml = mealItems.map(item => {
+          const proHtml = hasValidPro(item.pro)
+            ? `<span style="color:var(--success); font-weight:700;">${item.pro}g Pro</span>`
+            : `<span style="color:var(--text-muted); font-style:italic;">Chưa rõ Pro</span>`;
+          return `
+            <div class="food-item">
+              <div class="food-info">
+                <div class="food-name">
+                  <span>${escapeHtml(item.name)}</span>
+                  ${item.isEstimated ? '<span class="tag-est">≈ Ước lượng</span>' : ''}
+                </div>
+                <div class="food-meta">
+                  ${item.weight ? `<strong>${escapeHtml(item.weight)}</strong> • ` : ''}
+                  <span style="color:var(--primary); font-weight:700;">${item.cal} kcal</span> • 
+                  ${proHtml}
+                </div>
+                ${item.note ? `<div class="food-note">📝 ${escapeHtml(item.note)}</div>` : ''}
+              </div>
+              <div class="food-actions">
+                <button class="btn-sm" onclick="editFoodItem('${item.id}')">Sửa</button>
+                <button class="btn-sm del" onclick="deleteFoodItem('${item.id}')">Xóa</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      card.innerHTML = `
+        <div class="meal-header">
+          <div>
+            <div class="meal-title">${meal.label}</div>
+            <div class="meal-summary">${mCal} kcal • ${mPro}g Protein</div>
+          </div>
+          <button class="btn-add-meal" onclick="openAddFoodModal('${meal.key}')">+ Thêm món</button>
+        </div>
+        ${listHtml}
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  /* ================= SAVED HISTORY (FREQUENT FOODS) ================= */
+  function renderHistoryList() {
+    const query = (document.getElementById('historySearch').value || '').toLowerCase().trim();
+    const filtered = appState.history.filter(h => h.name.toLowerCase().includes(query));
+    document.getElementById('historyCount').textContent = `${filtered.length} món`;
+
+    const container = document.getElementById('historyListContainer');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-meal">Không tìm thấy món quen nào khớp từ khóa.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const proDisplay = hasValidPro(item.pro)
+        ? `<span style="color:var(--success); font-weight:700;">${item.pro}g Pro</span>`
+        : `<span style="color:var(--text-muted); font-style:italic;">Chưa rõ Pro</span>`;
+      return `
+        <div class="history-card">
+          <div class="history-top">
+            <div>
+              <div class="history-name">${escapeHtml(item.name)}</div>
+              <div class="history-macros">
+                Chuẩn: <strong>${escapeHtml(item.weight || '1 phần')}</strong> → 
+                <span style="color:var(--primary); font-weight:700;">${item.cal} kcal</span> | 
+                ${proDisplay}
+              </div>
+            </div>
+            <button class="btn-sm del" onclick="deleteHistoryItem('${item.id}')" title="Xóa khỏi kho">✕</button>
+          </div>
+          <div class="history-controls">
+            <select id="meal_pick_${item.id}" class="mult-btn" style="padding:5px 6px;">
+              <option value="breakfast">Sáng</option>
+              <option value="lunch" selected>Trưa</option>
+              <option value="dinner">Tối</option>
+              <option value="snack">Phụ</option>
+            </select>
+            <button class="mult-btn" onclick="quickLogHistory('${item.id}', 0.5)">+ 0.5x</button>
+            <button class="mult-btn success" onclick="quickLogHistory('${item.id}', 1)">+ 1x Ghi ngay</button>
+            <button class="mult-btn" onclick="quickLogHistory('${item.id}', 1.5)">+ 1.5x</button>
+            <button class="mult-btn primary" onclick="openCustomScaleHistory('${item.id}')">Tùy chỉnh g</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function quickLogHistory(historyId, multiplier) {
+    const item = appState.history.find(h => h.id === historyId);
+    if (!item) return;
+
+    const mealSel = document.getElementById(`meal_pick_${historyId}`);
+    const targetMeal = mealSel ? mealSel.value : 'lunch';
+    const dateStr = getSelectedDate();
+
+    if (!appState.logs[dateStr]) appState.logs[dateStr] = [];
+
+    const scaledCal = Math.round(item.cal * multiplier);
+    const scaledPro = hasValidPro(item.pro)
+      ? Math.round(Number(item.pro) * multiplier * 10) / 10
+      : null;
+    const scaledWeight = multiplier === 1
+      ? item.weight
+      : (item.grams ? `${Math.round(item.grams * multiplier)}g (${multiplier}x)` : `${multiplier}x (${item.weight})`);
+
+    appState.logs[dateStr].push({
+      id: 'f_' + Date.now() + Math.random().toString(36).slice(2, 6),
+      meal: targetMeal,
+      name: item.name,
+      weight: scaledWeight,
+      cal: scaledCal,
+      pro: scaledPro,
+      note: item.note || '',
+      isEstimated: !!item.isEstimated
+    });
+
+    saveState();
+    renderAll();
+    showToast(`✅ Đã thêm ${item.name} (${scaledCal} kcal)`);
+  }
+
+  function openCustomScaleHistory(historyId) {
+    const item = appState.history.find(h => h.id === historyId);
+    if (!item) return;
+    const mealSel = document.getElementById(`meal_pick_${historyId}`);
+    const targetMeal = mealSel ? mealSel.value : 'lunch';
+
+    openAddFoodModal(targetMeal);
+    fillFormWithHistoryItem(item);
+  }
+
+  function deleteHistoryItem(historyId) {
+    appState.history = appState.history.filter(h => h.id !== historyId);
+    saveState();
+    renderHistoryList();
+    showToast('Đã xóa món khỏi kho quen');
+  }
+
+  /* ================= ADD / EDIT FOOD MODAL ================= */
+  function openAddFoodModal(mealKey) {
+    document.getElementById('foodModalTitle').textContent = 'Thêm món ăn mới';
+    document.getElementById('editFoodId').value = '';
+    document.getElementById('mealSelect').value = mealKey || 'lunch';
+    document.getElementById('foodName').value = '';
+    document.getElementById('foodWeight').value = '';
+    document.getElementById('foodCal').value = '';
+    document.getElementById('foodPro').value = '';
+    document.getElementById('foodNote').value = '';
+    document.getElementById('foodIsEstimated').checked = false;
+    document.getElementById('aiPromptInput').value = '';
+
+    populateModalHistorySelect();
+    openModal('foodModal');
+  }
+
+  function populateModalHistorySelect() {
+    const sel = document.getElementById('modalHistorySelect');
+    sel.innerHTML = '<option value="">-- Chọn món đã từng ăn để điền sẵn --</option>' +
+      appState.history.map(h => `<option value="${h.id}">${escapeHtml(h.name)} (${h.weight || '1 phần'} • ${h.cal} kcal)</option>`).join('');
+  }
+
+  function toggleModalHistory() {
+    const sel = document.getElementById('modalHistorySelect');
+    sel.style.display = sel.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function applyHistoryToForm(historyId) {
+    if (!historyId) return;
+    const item = appState.history.find(h => h.id === historyId);
+    if (item) {
+      fillFormWithHistoryItem(item);
+      showToast('Đã điền thông tin từ món quen!');
+    }
+  }
+
+  function fillFormWithHistoryItem(item) {
+    document.getElementById('foodName').value = item.name;
+    document.getElementById('foodWeight').value = item.weight || '';
+    document.getElementById('foodCal').value = item.cal;
+    document.getElementById('foodPro').value = hasValidPro(item.pro) ? item.pro : '';
+    document.getElementById('foodNote').value = item.note || '';
+    document.getElementById('foodIsEstimated').checked = !!item.isEstimated;
+  }
+
+  function editFoodItem(foodId) {
+    const dateStr = getSelectedDate();
+    const items = appState.logs[dateStr] || [];
+    const item = items.find(i => i.id === foodId);
+    if (!item) return;
+
+    document.getElementById('foodModalTitle').textContent = 'Chỉnh sửa món ăn';
+    document.getElementById('editFoodId').value = item.id;
+    document.getElementById('mealSelect').value = item.meal;
+    document.getElementById('foodName').value = item.name;
+    document.getElementById('foodWeight').value = item.weight || '';
+    document.getElementById('foodCal').value = item.cal;
+    document.getElementById('foodPro').value = hasValidPro(item.pro) ? item.pro : '';
+    document.getElementById('foodNote').value = item.note || '';
+    document.getElementById('foodIsEstimated').checked = !!item.isEstimated;
+
+    populateModalHistorySelect();
+    openModal('foodModal');
+  }
+
+  function saveFoodItem(e) {
+    e.preventDefault();
+    const dateStr = getSelectedDate();
+    if (!appState.logs[dateStr]) appState.logs[dateStr] = [];
+
+    const editId = document.getElementById('editFoodId').value;
+    const meal = document.getElementById('mealSelect').value;
+    const name = document.getElementById('foodName').value.trim();
+    const weight = document.getElementById('foodWeight').value.trim();
+    const cal = parseFloat(document.getElementById('foodCal').value) || 0;
+    const proRaw = document.getElementById('foodPro').value.trim();
+    const pro = proRaw === '' ? null : (isNaN(parseFloat(proRaw)) ? null : parseFloat(proRaw));
+    const note = document.getElementById('foodNote').value.trim();
+    const isEstimated = document.getElementById('foodIsEstimated').checked;
+
+    const entry = {
+      id: editId || ('f_' + Date.now()),
+      meal, name, weight, cal, pro, note, isEstimated
+    };
+
+    if (editId) {
+      const idx = appState.logs[dateStr].findIndex(i => i.id === editId);
+      if (idx > -1) appState.logs[dateStr][idx] = entry;
+    } else {
+      appState.logs[dateStr].push(entry);
+    }
+
+    // Auto-save/update into Frequent History
+    const gramsMatch = weight.match(/(\d+(\.\d+)?)\s*g/i);
+    const grams = gramsMatch ? parseFloat(gramsMatch[1]) : null;
+    const existingHistIdx = appState.history.findIndex(
+      h => h.name.toLowerCase() === name.toLowerCase() && (h.weight || '').toLowerCase() === weight.toLowerCase()
+    );
+
+    const histEntry = {
+      id: existingHistIdx > -1 ? appState.history[existingHistIdx].id : ('h_' + Date.now()),
+      name, weight, grams, cal, pro, note, isEstimated
+    };
+
+    if (existingHistIdx > -1) {
+      appState.history[existingHistIdx] = histEntry;
+    } else {
+      appState.history.unshift(histEntry);
+    }
+
+    saveState();
+    closeModal('foodModal');
+    renderAll();
+    showToast(editId ? '✅ Đã cập nhật món ăn!' : '✅ Đã lưu món & cập nhật kho món quen!');
+  }
+
+  function deleteFoodItem(foodId) {
+    const dateStr = getSelectedDate();
+    if (!appState.logs[dateStr]) return;
+    appState.logs[dateStr] = appState.logs[dateStr].filter(i => i.id !== foodId);
+    saveState();
+    renderAll();
+    showToast('🗑️ Đã xóa món ăn');
+  }
+
+  /* ================= SMART AI ESTIMATOR ================= */
+  function runSmartEstimator() {
+    const rawText = document.getElementById('aiPromptInput').value.trim();
+    if (!rawText) {
+      showToast('Hãy nhập tên món & khối lượng trước!');
+      return;
+    }
+
+    const cookMult = parseFloat(document.getElementById('aiCookingStyle').value) || 1.0;
+    const lower = rawText.toLowerCase();
+
+    // Parse quantity
+    let grams = 100;
+    let displayWeight = '100g';
+    const gMatch = lower.match(/(\d+(\.\d+)?)\s*(g|gr|gram)/);
+    const batMatch = lower.match(/(\d+(\.\d+)?)\s*(bát|chén)/);
+    const toMatch = lower.match(/(\d+(\.\d+)?)\s*(tô)/);
+    const quaMatch = lower.match(/(\d+(\.\d+)?)\s*(quả|trái|chiếc|miếng)/);
+
+    if (gMatch) {
+      grams = parseFloat(gMatch[1]);
+      displayWeight = `${grams}g`;
+    } else if (batMatch) {
+      const n = parseFloat(batMatch[1]);
+      grams = n * 150;
+      displayWeight = `${n} bát (~${grams}g)`;
+    } else if (toMatch) {
+      const n = parseFloat(toMatch[1]);
+      grams = n * 350;
+      displayWeight = `${n} tô (~${grams}g)`;
+    } else if (quaMatch) {
+      const n = parseFloat(quaMatch[1]);
+      grams = n * 65;
+      displayWeight = `${n} phần (~${grams}g)`;
+    }
+
+    // First check saved history match for high precision
+    const histMatch = appState.history.find(h => lower.includes(h.name.toLowerCase()));
+    if (histMatch && histMatch.grams) {
+      const ratio = grams / histMatch.grams;
+      document.getElementById('foodName').value = histMatch.name;
+      document.getElementById('foodWeight').value = displayWeight;
+      document.getElementById('foodCal').value = Math.round(histMatch.cal * ratio);
+      document.getElementById('foodPro').value = hasValidPro(histMatch.pro)
+        ? Math.round(Number(histMatch.pro) * ratio * 10) / 10
+        : '';
+      document.getElementById('foodIsEstimated').checked = true;
+      showToast('✨ Đã tính theo tỷ lệ từ kho món quen!');
+      return;
+    }
+
+    // Heuristic Nutrition Database (per 100g)
+    const rules = [
+      { keys: ['ức gà', 'gà trắng', 'lườn gà'], cal: 165, pro: 30, name: 'Thịt ức gà' },
+      { keys: ['đùi gà', 'thịt gà', 'gà luộc'], cal: 205, pro: 24, name: 'Thịt gà' },
+      { keys: ['nạc thăn', 'thịt lợn nạc', 'thịt heo nạc'], cal: 175, pro: 25, name: 'Thịt lợn nạc' },
+      { keys: ['ba chỉ', 'thịt kho', 'thịt quay'], cal: 310, pro: 16, name: 'Thịt ba chỉ / kho' },
+      { keys: ['thịt bò', 'bò xào', 'bắp bò'], cal: 210, pro: 26, name: 'Thịt bò' },
+      { keys: ['nầm'], cal: 280, pro: 11, name: 'Nầm nướng' },
+      { keys: ['cá trắm', 'cá chép', 'cá rô', 'cá diêu hồng'], cal: 115, pro: 19, name: 'Cá nước ngọt' },
+      { keys: ['cá tầm', 'cá hồi', 'cá thu'], cal: 175, pro: 20, name: 'Cá tầm / cá béo' },
+      { keys: ['tôm', 'mực', 'bạch tuộc'], cal: 95, pro: 19, name: 'Hải sản (tôm/mực)' },
+      { keys: ['trứng cút'], cal: 158, pro: 13, name: 'Trứng cút' },
+      { keys: ['trứng gà', 'trứng vịt', 'trứng'], cal: 150, pro: 12.5, name: 'Trứng' },
+      { keys: ['giò me', 'giò bê'], cal: 165, pro: 22, name: 'Giò me (giò bê)' },
+      { keys: ['chả lụa', 'giò lụa', 'chả quế'], cal: 250, pro: 17.5, name: 'Giò chả' },
+      { keys: ['nem rán', 'chả giò'], cal: 300, pro: 10, name: 'Nem rán' },
+      { keys: ['bánh khúc'], cal: 220, pro: 5, name: 'Bánh khúc' },
+      { keys: ['cơm'], cal: 130, pro: 2.7, name: 'Cơm trắng' },
+      { keys: ['bún', 'phở', 'miến'], cal: 110, pro: 2.2, name: 'Bún / Phở' },
+      { keys: ['cháo'], cal: 75, pro: 4.5, name: 'Cháo thịt/chim' },
+      { keys: ['yến mạch'], cal: 380, pro: 13, name: 'Yến mạch' },
+      { keys: ['khoai lang'], cal: 86, pro: 1.6, name: 'Khoai lang' },
+      { keys: ['chuối'], cal: 92, pro: 1.1, name: 'Chuối chín' },
+      { keys: ['đậu phụ', 'đậu hũ'], cal: 85, pro: 8.5, name: 'Đậu phụ' },
+      { keys: ['súp lơ', 'đậu cô ve', 'rau', 'cải', 'bắp cải', 'măng', 'nấm'], cal: 32, pro: 2.0, name: 'Rau củ / Nấm' }
+    ];
+
+    let matched = rules.find(r => r.keys.some(k => lower.includes(k)));
+    if (!matched) {
+      matched = { cal: 140, pro: 8, name: rawText };
+    }
+
+    const estCal = Math.round((grams / 100) * matched.cal * cookMult);
+    const estPro = Math.round((grams / 100) * matched.pro * 10) / 10;
+
+    document.getElementById('foodName').value = rawText;
+    document.getElementById('foodWeight').value = displayWeight;
+    document.getElementById('foodCal').value = estCal;
+    document.getElementById('foodPro').value = estPro;
+    document.getElementById('foodIsEstimated').checked = true;
+    showToast('✨ Đã ước lượng xong! Bạn có thể chỉnh lại số liệu.');
+  }
+
+  /* ================= INTEGRATED CALCULATOR ================= */
+  let calcExpression = '';
+
+  function openCalcModal(targetFieldId) {
+    activeCalcTargetField = targetFieldId;
+    const notice = document.getElementById('calcTargetNotice');
+    if (targetFieldId === 'foodWeight') {
+      notice.textContent = 'Đang tính cho ô: Khối lượng (g)';
+    } else if (targetFieldId === 'foodCal') {
+      notice.textContent = 'Đang tính cho ô: Calo (kcal)';
+    } else if (targetFieldId === 'foodPro') {
+      notice.textContent = 'Đang tính cho ô: Protein (g)';
+    } else {
+      notice.textContent = 'Tính nhẩm nhanh & chèn vào ô nhập món ăn:';
+    }
+    openModal('calcModal');
+  }
+
+  function calcAppend(char) {
+    calcExpression += char;
+    updateCalcDisplay();
+  }
+
+  function calcInsertSnippet(snippet) {
+    if (!calcExpression) {
+      const curRes = document.getElementById('calcResult').textContent;
+      if (curRes && curRes !== '0' && curRes !== 'Lỗi') {
+        calcExpression = curRes;
+      }
+    }
+    calcExpression += snippet;
+    calcEval();
+  }
+
+  function calcBackspace() {
+    calcExpression = calcExpression.slice(0, -1);
+    updateCalcDisplay();
+  }
+
+  function calcClear() {
+    calcExpression = '';
+    document.getElementById('calcExpr').textContent = '0';
+    document.getElementById('calcResult').textContent = '0';
+  }
+
+  function updateCalcDisplay() {
+    document.getElementById('calcExpr').textContent = calcExpression || '0';
+    try {
+      const sanitized = calcExpression.replace(/[^0-9+\-*/().]/g, '');
+      if (sanitized) {
+        const val = Function('"use strict";return (' + sanitized + ')')();
+        if (typeof val === 'number' && isFinite(val)) {
+          document.getElementById('calcResult').textContent = Math.round(val * 100) / 100;
+        }
+      }
+    } catch (_) {
+      // Wait until expression is complete
+    }
+  }
+
+  function calcEval() {
+    try {
+      const sanitized = calcExpression.replace(/[^0-9+\-*/().]/g, '');
+      if (!sanitized) return;
+      const val = Function('"use strict";return (' + sanitized + ')')();
+      if (typeof val === 'number' && isFinite(val)) {
+        const rounded = Math.round(val * 100) / 100;
+        document.getElementById('calcExpr').textContent = calcExpression + ' =';
+        document.getElementById('calcResult').textContent = rounded;
+        calcExpression = String(rounded);
+      } else {
+        document.getElementById('calcResult').textContent = 'Lỗi';
+      }
+    } catch (e) {
+      document.getElementById('calcResult').textContent = 'Lỗi';
+    }
+  }
+
+  function insertCalcToField(fieldId, suffix) {
+    calcEval();
+    const resText = document.getElementById('calcResult').textContent;
+    const num = parseFloat(resText);
+    if (isNaN(num)) {
+      showToast('Chưa có kết quả hợp lệ để chèn!');
+      return;
+    }
+
+    // If foodModal isn't open yet, open it first
+    const foodModal = document.getElementById('foodModal');
+    if (!foodModal.classList.contains('open')) {
+      openAddFoodModal('lunch');
+    }
+
+    const el = document.getElementById(fieldId);
+    if (el) {
+      el.value = suffix ? `${num}${suffix}` : num;
+    }
+    closeModal('calcModal');
+    showToast(`✅ Đã chèn ${num}${suffix} vào biểu mẫu!`);
+  }
+
+  /* ================= REFERENCE TABLE ================= */
+  function renderRefTable() {
+    const q = (document.getElementById('refSearch').value || '').toLowerCase().trim();
+    const tbody = document.getElementById('refTableBody');
+    const filtered = appState.refTable.filter(r => r.name.toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q));
+
+    tbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td><strong>${escapeHtml(r.name)}</strong></td>
+        <td style="color:var(--primary); font-weight:700;">${r.cal}</td>
+        <td style="color:var(--success); font-weight:700;">${r.pro}g</td>
+        <td style="color:var(--text-muted); font-size:0.74rem;">${escapeHtml(r.note || '')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function openRefModal() {
+    document.getElementById('refName').value = '';
+    document.getElementById('refCal').value = '';
+    document.getElementById('refPro').value = '';
+    document.getElementById('refNote').value = '';
+    openModal('refModal');
+  }
+
+  function saveRefItem(e) {
+    e.preventDefault();
+    appState.refTable.unshift({
+      name: document.getElementById('refName').value.trim(),
+      cal: parseFloat(document.getElementById('refCal').value) || 0,
+      pro: parseFloat(document.getElementById('refPro').value) || 0,
+      note: document.getElementById('refNote').value.trim()
+    });
+    saveState();
+    closeModal('refModal');
+    renderRefTable();
+    showToast('✅ Đã thêm vào Bảng Tra Cứu!');
+  }
+
+  /* ================= BACKUP & RESTORE ================= */
+  function openBackupModal() {
+    document.getElementById('importTextArea').value = '';
+    openModal('backupModal');
+  }
+
+  function exportJSON() {
+    const dataStr = JSON.stringify(appState, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `FitTrack_InBody_Backup_${getTodayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('⬇️ Đã tải file sao lưu JSON!');
+  }
+
+  function copyJSONToClipboard() {
+    const ta = document.getElementById('importTextArea');
+    ta.value = JSON.stringify(appState);
+    ta.select();
+    document.execCommand('copy');
+    showToast('📋 Đã sao chép dữ liệu vào bộ nhớ tạm!');
+  }
+
+  function importJSONFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      document.getElementById('importTextArea').value = evt.target.result;
+      importJSONText();
+    };
+    reader.readAsText(file);
+  }
+
+  function importJSONText() {
+    try {
+      const raw = document.getElementById('importTextArea').value.trim();
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed.logs || !parsed.history) {
+        throw new Error('Sai định dạng');
+      }
+      appState = parsed;
+      saveState();
+      closeModal('backupModal');
+      renderAll();
+      showToast('✅ Khôi phục dữ liệu thành công!');
+    } catch (err) {
+      showToast('❌ Mã JSON không hợp lệ, hãy kiểm tra lại!');
+    }
+  }
+
+  /* ================= HELPERS ================= */
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  window.onload = initApp;
+</script>
+</body>
+</html>
