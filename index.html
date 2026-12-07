@@ -1,484 +1,438 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FitTrack InBody - Theo dõi Calo & Giảm mỡ</title>
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FitTrack InBody — Theo dõi Calo & Giảm mỡ</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --primary-dark: #1d4ed8;
+    --success: #10b981;
+    --success-light: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-light: #fffbeb;
+    --danger: #ef4444;
+    --danger-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263349;
-      --border: #334155;
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --accent: #38bdf8;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-light: rgba(59, 130, 246, 0.16);
+      --primary-dark: #60a5fa;
+      --success: #10b981;
+      --success-light: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-light: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-light: rgba(239, 68, 68, 0.16);
+      --purple: #a78bfa;
+      --purple-light: rgba(139, 92, 246, 0.16);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 90px; max-width: 640px; margin: 0 auto; }
-    
-    /* Header & Mode Switcher */
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .header h1 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
-    .date-picker { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.9rem; }
-    
-    .mode-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .mode-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; }
-    .mode-btn.active { background: rgba(16, 185, 129, 0.15); border-color: var(--primary); color: var(--primary); }
+  }
 
-    /* Summary Cards */
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 1.4rem; font-weight: 700; }
-    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-    .progress-bg { background: #0f172a; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
-    .progress-fill.protein { background: var(--accent); }
-    .progress-fill.over { background: var(--danger); }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .tab-btn { background: transparent; border: none; color: var(--muted); font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.92rem; }
-    .tab-btn.active { background: var(--card); color: var(--text); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 96px;
+    overflow-x: hidden;
+  }
 
-    /* Form */
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .optional-tag { font-size: 0.75rem; color: var(--accent); font-weight: 400; }
-    .input-row { display: flex; gap: 6px; }
-    input[type="text"], input[type="number"], select {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; outline: none;
-    }
-    input:focus { border-color: var(--primary); }
-    .calc-trigger { background: var(--card-hover); border: 1px solid var(--border); color: var(--text); padding: 0 12px; border-radius: 10px; cursor: pointer; font-size: 1rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    
-    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); margin: 10px 0 14px; cursor: pointer; }
-    .btn-primary { width: 100%; background: var(--primary); color: #06281e; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; }
-    .btn-primary:active { background: var(--primary-dark); }
+  /* Header & Container */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px 14px;
+  }
 
-    /* Food List & Saved Library */
-    .food-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .food-info h4 { font-size: 0.95rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .badge-est { background: rgba(245, 158, 11, 0.15); color: var(--warn); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; }
-    .food-meta { font-size: 0.82rem; color: var(--muted); }
-    .btn-del { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    padding: 18px 16px 20px;
+    border-radius: 0 0 24px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
 
-    /* Quick Library */
-    .search-box { margin-bottom: 12px; }
-    .quick-actions { display: flex; gap: 6px; margin-top: 8px; }
-    .btn-quick { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-    .btn-quick.main { background: rgba(16, 185, 129, 0.15); border-color: var(--primary); color: var(--primary); }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
 
-    /* Floating Calc & Modal */
-    .fab-calc { position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #082f49; border: none; padding: 12px 16px; border-radius: 99px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.4); cursor: pointer; z-index: 90; }
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
-    .modal-overlay.open { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 380px; padding: 16px; }
-    .calc-display { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: right; margin-bottom: 10px; }
-    .calc-expr { font-size: 0.85rem; color: var(--muted); min-height: 18px; }
-    .calc-res { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
-    .calc-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    .preset-btn { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--accent); padding: 6px 4px; border-radius: 8px; font-size: 0.72rem; cursor: pointer; }
-    .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .key { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 1.05rem; font-weight: 600; cursor: pointer; }
-    .key.op { color: var(--accent); }
-    .key.eq { background: var(--primary); color: #06281e; border: none; }
-    .insert-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-    .btn-ins { background: var(--primary); color: #06281e; border: none; padding: 8px 4px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-  </style>
-</head>
-<body>
+  .app-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-  <div class="header">
-    <h1>FitTrack InBody</h1>
-    <input type="date" id="dateInput" class="date-picker" />
-  </div>
+  .badge-inbody {
+    font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
 
-  <div class="mode-bar">
-    <div class="mode-btn active" id="modeTrain" onclick="setMode('train')">🏋️ Ngày Tập (1,950 kcal)</div>
-    <div class="mode-btn" id="modeRest" onclick="setMode('rest')">🛋️ Ngày Nghỉ (1,650 kcal)</div>
-  </div>
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
 
-  <div class="summary-grid">
-    <div class="stat-card">
-      <div class="stat-label">Calo đã nạp / Mục tiêu</div>
-      <div class="stat-val"><span id="totalCal">0</span> <span style="font-size:0.9rem;color:var(--muted)">/ <span id="targetCal">1950</span></span></div>
-      <div class="progress-bg"><div class="progress-fill" id="calBar" style="width:0%"></div></div>
-      <div class="stat-sub" id="remCalText">Còn lại: 1,950 kcal</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Protein giữ cơ (Mục tiêu 130g)</div>
-      <div class="stat-val"><span id="totalPro">0</span>g <span style="font-size:0.9rem;color:var(--muted)">/ 130g</span></div>
-      <div class="progress-bg"><div class="progress-fill protein" id="proBar" style="width:0%"></div></div>
-      <div class="stat-sub" id="remProText">Còn thiếu: 130g đạm</div>
-    </div>
-  </div>
+  .icon-btn-header {
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabLog" onclick="switchTab('log')">📝 Nhật ký hôm nay</button>
-    <button class="tab-btn" id="tabLib" onclick="switchTab('lib')">⚡ Món đã từng ăn (1 chạm)</button>
-  </div>
+  .icon-btn-header:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.28);
+  }
 
-  <!-- TAB 1: NHẬT KÝ & NHẬP MÓN -->
-  <div id="viewLog">
-    <div class="card">
-      <div class="form-group">
-        <label>Tên món ăn</label>
-        <input type="text" id="foodName" placeholder="VD: Canh cà rốt thịt nạc thăn..." />
-      </div>
-      <div class="form-group">
-        <label>Khối lượng / Khẩu phần</label>
-        <div class="input-row">
-          <input type="text" id="foodWeight" placeholder="VD: 100g, 2 quả, 1 bát..." />
-          <button type="button" class="calc-trigger" onclick="openCalc('foodWeight')">🧮</button>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label>Calo (kcal) <span class="optional-tag">*Bắt buộc</span></label>
-          <div class="input-row">
-            <input type="number" id="foodCal" placeholder="VD: 120" step="any" />
-            <button type="button" class="calc-trigger" onclick="openCalc('foodCal')">🧮</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Protein (g) <span class="optional-tag">(Cho phép trống)</span></label>
-          <div class="input-row">
-            <input type="number" id="foodPro" placeholder="Để trống nếu chưa rõ" step="any" />
-            <button type="button" class="calc-trigger" onclick="openCalc('foodPro')">🧮</button>
-          </div>
-        </div>
-      </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="isEstimate" />
-        <span>Chưa cân chính xác (Đánh dấu ước lượng tương đối)</span>
-      </label>
-      <button type="button" class="btn-primary" onclick="addFood()">+ Lưu vào Nhật ký & Kho món</button>
-    </div>
+  /* Date Navigator */
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 6px 10px;
+    border-radius: 14px;
+  }
 
-    <div id="todayList"></div>
-  </div>
+  .date-nav-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
 
-  <!-- TAB 2: MÓN ĐÃ TỪNG ĂN -->
-  <div id="viewLib" style="display:none;">
-    <div class="search-box">
-      <input type="text" id="libSearch" placeholder="🔍 Tìm nhanh món đã ăn (cá trắm, trứng, giò me...)" oninput="renderLibrary()" />
-    </div>
-    <div id="libList"></div>
-  </div>
+  .date-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-  <button class="fab-calc" onclick="openCalc(null)">🧮 Máy tính</button>
+  .date-input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    text-align: center;
+  }
 
-  <!-- MODAL MÁY TÍNH -->
-  <div class="modal-overlay" id="calcModal" onclick="if(event.target===this) closeCalc()">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong>🧮 Máy tính tỷ lệ dinh dưỡng</strong>
-        <button onclick="closeCalc()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;">✕</button>
-      </div>
-      <div class="calc-display">
-        <div class="calc-expr" id="calcExpr">0</div>
-        <div class="calc-res" id="calcRes">0</div>
-      </div>
-      <div class="calc-presets">
-        <button class="preset-btn" onclick="applyFactor(0.7)">Sống→Chín ×0.7</button>
-        <button class="preset-btn" onclick="applyFactor(1.35)">Chín→Sống ×1.35</button>
-        <button class="preset-btn" onclick="applyFactor(9)">Gram mỡ ×9</button>
-      </div>
-      <div class="calc-keys">
-        <button class="key op" onclick="calcClear()">C</button>
-        <button class="key op" onclick="calcAppend('/')">÷</button>
-        <button class="key op" onclick="calcAppend('*')">×</button>
-        <button class="key op" onclick="calcBack()">⌫</button>
-        <button class="key" onclick="calcAppend('7')">7</button>
-        <button class="key" onclick="calcAppend('8')">8</button>
-        <button class="key" onclick="calcAppend('9')">9</button>
-        <button class="key op" onclick="calcAppend('-')">−</button>
-        <button class="key" onclick="calcAppend('4')">4</button>
-        <button class="key" onclick="calcAppend('5')">5</button>
-        <button class="key" onclick="calcAppend('6')">6</button>
-        <button class="key op" onclick="calcAppend('+')">+</button>
-        <button class="key" onclick="calcAppend('1')">1</button>
-        <button class="key" onclick="calcAppend('2')">2</button>
-        <button class="key" onclick="calcAppend('3')">3</button>
-        <button class="key eq" onclick="calcEval()">=</button>
-        <button class="key" style="grid-column:span 2" onclick="calcAppend('0')">0</button>
-        <button class="key" onclick="calcAppend('.')">.</button>
-        <button class="key eq" onclick="calcEval()">OK</button>
-      </div>
-      <div class="insert-btns">
-        <button class="btn-ins" onclick="insertToField('foodWeight')">↳ Khối lượng</button>
-        <button class="btn-ins" onclick="insertToField('foodCal')">↳ Ô Calo</button>
-        <button class="btn-ins" onclick="insertToField('foodPro')">↳ Ô Protein</button>
-      </div>
-    </div>
-  </div>
+  .date-input::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
 
-  <script>
-    const DEFAULT_LIBRARY = [
-      { name: "Canh cà rốt thịt nạc thăn", weight: "100g", cal: 120, pro: 15, est: false },
-      { name: "Sinh tố chuối yến mạch (25g yến mạch + 1 chuối)", weight: "1 ly", cal: 200, pro: 4.5, est: false },
-      { name: "Măng xào mực", weight: "40g", cal: 45, pro: 2, est: true },
-      { name: "Đuôi cá trắm hấp/luộc (cân cả xương)", weight: "280g", cal: 215, pro: 35, est: true },
-      { name: "Đuôi cá trắm tươi hấp/luộc (cân cả xương)", weight: "300g", cal: 230, pro: 38, est: true },
-      { name: "Bánh khúc nhân đậu thịt", weight: "1 chiếc (~140g)", cal: 310, pro: 7, est: true },
-      { name: "Giò me (giò bê)", weight: "1 miếng (~75g)", cal: 125, pro: 17, est: true },
-      { name: "Thịt gà trắng luộc bỏ da", weight: "100g", cal: 165, pro: 28, est: false },
-      { name: "Nem rán (chả giò)", weight: "1 chiếc (~50g)", cal: 150, pro: 5, est: true },
-      { name: "Trứng cút kho nấm thịt", weight: "220g", cal: 300, pro: 17, est: true },
-      { name: "Trứng cút kho nấm thịt (gạt bớt sốt)", weight: "180g", cal: 220, pro: 14, est: true },
-      { name: "Chả lụa / Chả chiên", weight: "80g", cal: 200, pro: 14, est: true },
-      { name: "Đậu cô ve luộc", weight: "120g", cal: 38, pro: 2.2, est: false },
-      { name: "Cháo chim bồ câu", weight: "180g", cal: 145, pro: 9, est: true },
-      { name: "Trứng gà luộc (2 quả vừa)", weight: "2 quả (~100g)", cal: 145, pro: 12.5, est: false }
-    ];
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
 
-    let state = {
-      date: new Date().toISOString().split('T')[0],
-      modes: JSON.parse(localStorage.getItem('ft_modes') || '{}'),
-      logs: JSON.parse(localStorage.getItem('ft_logs') || '{}'),
-      library: JSON.parse(localStorage.getItem('ft_library') || 'null') || DEFAULT_LIBRARY
-    };
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-    const dateInput = document.getElementById('dateInput');
-    dateInput.value = state.date;
-    dateInput.addEventListener('change', (e) => {
-      state.date = e.target.value;
-      renderAll();
-    });
+  /* Phase & Day Type Switchers */
+  .pill-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--surface-2);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
 
-    function saveState() {
-      localStorage.setItem('ft_modes', JSON.stringify(state.modes));
-      localStorage.setItem('ft_logs', JSON.stringify(state.logs));
-      localStorage.setItem('ft_library', JSON.stringify(state.library));
-    }
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
 
-    function setMode(mode) {
-      state.modes[state.date] = mode;
-      saveState();
-      renderAll();
-    }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  }
 
-    function switchTab(tab) {
-      document.getElementById('tabLog').classList.toggle('active', tab === 'log');
-      document.getElementById('tabLib').classList.toggle('active', tab === 'lib');
-      document.getElementById('viewLog').style.display = tab === 'log' ? 'block' : 'none';
-      document.getElementById('viewLib').style.display = tab === 'lib' ? 'block' : 'none';
-      if (tab === 'lib') renderLibrary();
-    }
+  .pill-btn.active-train {
+    background: var(--success);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  }
 
-    function addFood(customItem = null) {
-      let item;
-      if (customItem) {
-        item = { ...customItem, id: Date.now() + Math.random() };
-      } else {
-        const name = document.getElementById('foodName').value.trim();
-        const weight = document.getElementById('foodWeight').value.trim() || '1 phần';
-        const calRaw = document.getElementById('foodCal').value.trim();
-        const proRaw = document.getElementById('foodPro').value.trim();
-        const est = document.getElementById('isEstimate').checked;
+  .pill-btn.active-rest {
+    background: var(--purple);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+  }
 
-        if (!name || calRaw === '' || isNaN(parseFloat(calRaw))) {
-          alert('Vui lòng nhập Tên món ăn và số Calo!');
-          return;
-        }
+  /* Deficit Slider */
+  .slider-box {
+    background: var(--surface-2);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
 
-        const cal = parseFloat(calRaw);
-        // Cho phép Protein null/trống
-        const pro = (proRaw === '' || isNaN(parseFloat(proRaw))) ? null : parseFloat(proRaw);
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
 
-        item = { id: Date.now(), name, weight, cal, pro, est };
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    height: 6px;
+    cursor: pointer;
+  }
 
-        // Lưu tự động vào kho món đã ăn nếu chưa trùng tên + khối lượng
-        const exists = state.library.some(x => x.name.toLowerCase() === name.toLowerCase() && x.weight === weight);
-        if (!exists) {
-          state.library.unshift({ name, weight, cal, pro, est });
-        }
+  .inbody-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+    text-align: center;
+  }
 
-        document.getElementById('foodName').value = '';
-        document.getElementById('foodWeight').value = '';
-        document.getElementById('foodCal').value = '';
-        document.getElementById('foodPro').value = '';
-        document.getElementById('isEstimate').checked = false;
-      }
+  .inbody-stat {
+    background: var(--surface-2);
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
 
-      if (!state.logs[state.date]) state.logs[state.date] = [];
-      state.logs[state.date].unshift(item);
-      saveState();
-      renderAll();
-    }
+  .inbody-stat-val {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
 
-    function deleteFood(id) {
-      if (!state.logs[state.date]) return;
-      state.logs[state.date] = state.logs[state.date].filter(i => i.id !== id);
-      saveState();
-      renderAll();
-    }
+  .inbody-stat-lbl {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
 
-    function quickAddFromLib(idx, multiplier) {
-      const base = state.library[idx];
-      const cal = Math.round(base.cal * multiplier);
-      const pro = base.pro !== null && base.pro !== undefined ? Math.round(base.pro * multiplier * 10) / 10 : null;
-      const weightLabel = multiplier === 1 ? base.weight : `${multiplier}x (${base.weight})`;
-      addFood({ name: base.name, weight: weightLabel, cal, pro, est: base.est });
-      switchTab('log');
-    }
+  /* Progress Bars */
+  .macro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
 
-    function renderAll() {
-      const mode = state.modes[state.date] || 'train';
-      const targetCal = mode === 'train' ? 1950 : 1650;
-      const targetPro = 130;
+  .macro-card {
+    background: var(--surface-2);
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
 
-      document.getElementById('modeTrain').classList.toggle('active', mode === 'train');
-      document.getElementById('modeRest').classList.toggle('active', mode === 'rest');
-      document.getElementById('targetCal').innerText = targetCal;
+  .macro-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
 
-      const list = state.logs[state.date] || [];
-      let sumCal = 0;
-      let sumPro = 0;
+  .macro-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
 
-      list.forEach(item => {
-        sumCal += Number(item.cal) || 0;
-        if (item.pro !== null && item.pro !== undefined && !isNaN(item.pro)) {
-          sumPro += Number(item.pro);
-        }
-      });
+  .macro-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
 
-      sumCal = Math.round(sumCal);
-      sumPro = Math.round(sumPro * 10) / 10;
+  .macro-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
 
-      document.getElementById('totalCal').innerText = sumCal;
-      document.getElementById('totalPro').innerText = sumPro;
+  .progress-track {
+    width: 100%;
+    height: 9px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
 
-      const calPct = Math.min(100, (sumCal / targetCal) * 100);
-      const calBar = document.getElementById('calBar');
-      calBar.style.width = calPct + '%';
-      calBar.classList.toggle('over', sumCal > targetCal);
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
 
-      const remCal = targetCal - sumCal;
-      document.getElementById('remCalText').innerText = remCal >= 0
-        ? `Còn lại: ${remCal.toLocaleString()} kcal`
-        : `Vượt mục tiêu: ${Math.abs(remCal).toLocaleString()} kcal`;
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
 
-      const proPct = Math.min(100, (sumPro / targetPro) * 100);
-      document.getElementById('proBar').style.width = proPct + '%';
-      const remPro = Math.max(0, Math.round((targetPro - sumPro) * 10) / 10);
-      document.getElementById('remProText').innerText = remPro > 0
-        ? `Còn thiếu: ${remPro}g đạm`
-        : `Đã đạt đủ mục tiêu đạm!`;
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
 
-      const listEl = document.getElementById('todayList');
-      if (list.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;font-size:0.9rem;">Chưa có món nào trong ngày này. Hãy thêm món hoặc chọn nhanh từ tab <b>Món đã từng ăn</b>.</div>`;
-        return;
-      }
+  .tab-btn.active {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
 
-      listEl.innerHTML = list.map(item => {
-        const proText = (item.pro !== null && item.pro !== undefined) ? ` • <b>${item.pro}g</b> Protein` : ` • <span style="font-style:italic">Không nhập đạm</span>`;
-        const estBadge = item.est ? `<span class="badge-est">Ước lượng</span>` : '';
-        return `
-          <div class="food-item">
-            <div class="food-info">
-              <h4>${item.name} ${estBadge}</h4>
-              <div class="food-meta">${item.weight} • <b style="color:var(--primary)">${item.cal} kcal</b>${proText}</div>
-            </div>
-            <button class="btn-del" onclick="deleteFood(${item.id})">Xóa</button>
-          </div>
-        `;
-      }).join('');
-    }
+  .tab-panel {
+    display: none;
+  }
 
-    function renderLibrary() {
-      const q = document.getElementById('libSearch').value.toLowerCase().trim();
-      const libEl = document.getElementById('libList');
-      const filtered = state.library
-        .map((item, idx) => ({ ...item, idx }))
-        .filter(item => item.name.toLowerCase().includes(q));
+  .tab-panel.active {
+    display: block;
+  }
 
-      libEl.innerHTML = filtered.map(item => {
-        const proText = (item.pro !== null && item.pro !== undefined) ? ` • ${item.pro}g đạm` : '';
-        return `
-          <div class="food-item" style="flex-direction:column;align-items:stretch;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <div>
-                <h4 style="font-size:0.95rem;margin-bottom:3px;">${item.name}</h4>
-                <div class="food-meta">${item.weight} • <b style="color:var(--primary)">${item.cal} kcal</b>${proText}</div>
-              </div>
-            </div>
-            <div class="quick-actions">
-              <button class="btn-quick" onclick="quickAddFromLib(${item.idx}, 0.5)">+ 0.5x</button>
-              <button class="btn-quick main" onclick="quickAddFromLib(${item.idx}, 1)">+ 1x Ghi ngay</button>
-              <button class="btn-quick" onclick="quickAddFromLib(${item.idx}, 1.5)">+ 1.5x</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+  /* Meal Sections */
+  .meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
 
-    // Calculator Logic
-    let calcStr = '';
-    let calcResult = 0;
+  .meal-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-    function openCalc(targetField) {
-      document.getElementById('calcModal').classList.add('open');
-      if (targetField && document.getElementById(targetField).value) {
-        const val = parseFloat(document.getElementById(targetField).value);
-        if (!isNaN(val)) {
-          calcStr = String(val);
-          updateCalcUI();
-        }
-      }
-    }
-    function closeCalc() { document.getElementById('calcModal').classList.remove('open'); }
-    function calcAppend(ch) { calcStr += ch; updateCalcUI(); }
-    function calcClear() { calcStr = ''; calcResult = 0; updateCalcUI(); }
-    function calcBack() { calcStr = calcStr.slice(0, -1); updateCalcUI(); }
-    function applyFactor(factor) {
-      calcEval();
-      calcStr = String(Math.round(calcResult * factor * 10) / 10);
-      updateCalcUI();
-    }
-    function calcEval() {
-      try {
-        if (!calcStr) return;
-        const sanitized = calcStr.replace(/[^0-9+\-*/.()]/g, '');
-        const res = Function('"use strict";return (' + sanitized + ')')();
-        if (!isNaN(res) && isFinite(res)) {
-          calcResult = Math.round(res * 10) / 10;
-          calcStr = String(calcResult);
-        }
-      } catch (e) {}
-      updateCalcUI();
-    }
-    function updateCalcUI() {
-      document.getElementById('calcExpr').innerText = calcStr || '0';
-      try {
-        const sanitized = calcStr.replace(/[^0-9+\-*/.()]/g, '');
-        if (sanitized) {
-          const res = Function('"use strict";return (' + sanitized + ')')();
-          if (!isNaN(res) && isFinite(res)) calcResult = Math.round(res * 10) / 10;
-        } else {
-          calcResult = 0;
-        }
-      } catch (e) {}
-      document.getElementById('calcRes').innerText = calcResult;
-    }
-    function insertToField(fieldId) {
-      calcEval();
-      const el = document.getElementById(fieldId);
-      el.value = fieldId === 'foodWeight' ? `${calcResult}g` : calcResult;
-      closeCalc();
-    }
+  .meal-summary {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
 
-    renderAll();
-  </script>
-</body>
-</html>
+  .btn-add-meal {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-add-meal:active {
+    transform: scale(0.96);
+  }
+
+  .food-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .food-info {
+    flex: 1;
+  }
+
+  .food-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-est {
+    font-size:
